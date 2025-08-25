@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员操作日志 - 管理后台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .nav-container {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            padding: 10px 20px;
+            background: white;
+            color: #495057;
+            text-decoration: none;
+            border-radius: 25px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .back-button {
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            margin-left: auto;
+        }
+
+        .back-button:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .filters {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            margin-top: 20px;
+        }
+
+        .filter-btn:hover {
+            background: #5a67d8;
+        }
+
+        .logs-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .logs-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .logs-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .logs-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .log-level {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .log-level.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .log-level.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .log-level.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .log-level.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .action-type {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            background: white;
+            color: #495057;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .pagination button:hover {
+            background: #e9ecef;
+        }
+
+        .pagination button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #667eea;
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .export-btn {
+            padding: 10px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            margin-left: 10px;
+        }
+
+        .export-btn:hover {
+            background: #218838;
+        }
+
+        @media (max-width: 768px) {
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .nav-links {
+                justify-content: center;
+            }
+
+            .logs-table {
+                font-size: 0.8rem;
+            }
+
+            .logs-table th,
+            .logs-table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>管理员操作日志</h1>
+            <p>记录和审计所有管理员操作</p>
+        </div>
+
+        <div class="nav-container">
+            <div class="nav-links">
+                <a href="/admin" class="nav-link">仪表板</a>
+                <a href="/admin/users" class="nav-link">用户管理</a>
+                <a href="/admin/posts" class="nav-link">文章管理</a>
+                <a href="/admin/comments" class="nav-link">评论管理</a>
+                <a href="/admin/analytics" class="nav-link">数据分析</a>
+                <a href="/admin/backup" class="nav-link">数据备份</a>
+                <a href="/admin/logs" class="nav-link active">操作日志</a>
+                <a href="/admin/settings" class="nav-link">系统设置</a>
+                <a href="/" class="back-button">返回首页</a>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- 统计卡片 -->
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <h3><%= logs.length %></h3>
+                    <p>总操作数</p>
+                </div>
+                <div class="stat-card">
+                    <h3><%= logs.filter(log => log.level === 'error').length %></h3>
+                    <p>错误操作</p>
+                </div>
+                <div class="stat-card">
+                    <h3><%= logs.filter(log => log.level === 'warning').length %></h3>
+                    <p>警告操作</p>
+                </div>
+                <div class="stat-card">
+                    <h3><%= new Set(logs.map(log => log.adminId)).size %></h3>
+                    <p>活跃管理员</p>
+                </div>
+            </div>
+
+            <!-- 过滤器 -->
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="levelFilter">日志级别</label>
+                    <select id="levelFilter">
+                        <option value="">全部</option>
+                        <option value="info">信息</option>
+                        <option value="warning">警告</option>
+                        <option value="error">错误</option>
+                        <option value="success">成功</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="actionFilter">操作类型</label>
+                    <select id="actionFilter">
+                        <option value="">全部</option>
+                        <option value="create">创建</option>
+                        <option value="update">更新</option>
+                        <option value="delete">删除</option>
+                        <option value="login">登录</option>
+                        <option value="logout">登出</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="dateFrom">开始日期</label>
+                    <input type="date" id="dateFrom">
+                </div>
+                <div class="filter-group">
+                    <label for="dateTo">结束日期</label>
+                    <input type="date" id="dateTo">
+                </div>
+                <div class="filter-group">
+                    <button class="filter-btn" onclick="applyFilters()">应用过滤</button>
+                    <button class="export-btn" onclick="exportLogs()">导出日志</button>
+                </div>
+            </div>
+
+            <!-- 日志表格 -->
+            <table class="logs-table" id="logsTable">
+                <thead>
+                    <tr>
+                        <th>时间</th>
+                        <th>管理员</th>
+                        <th>操作类型</th>
+                        <th>级别</th>
+                        <th>描述</th>
+                        <th>IP地址</th>
+                        <th>详情</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% logs.forEach(log => { %>
+                    <tr>
+                        <td><%= new Date(log.createdAt).toLocaleString('zh-CN') %></td>
+                        <td><%= log.adminName %></td>
+                        <td><span class="action-type"><%= log.action %></span></td>
+                        <td><span class="log-level <%= log.level %>"><%= log.level %></span></td>
+                        <td><%= log.description %></td>
+                        <td><%= log.ipAddress %></td>
+                        <td>
+                            <% if (log.details) { %>
+                            <button onclick="showDetails('<%= log.id %>')" style="padding: 4px 8px; border: 1px solid #ced4da; background: white; border-radius: 3px; cursor: pointer;">查看</button>
+                            <% } else { %>
+                            -
+                            <% } %>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+
+            <!-- 分页 -->
+            <div class="pagination">
+                <button onclick="changePage(1)">首页</button>
+                <button onclick="changePage(currentPage - 1)">上一页</button>
+                <button class="active">1</button>
+                <button onclick="changePage(2)">2</button>
+                <button onclick="changePage(3)">3</button>
+                <button onclick="changePage(currentPage + 1)">下一页</button>
+                <button onclick="changePage(totalPages)">末页</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 详情模态框 -->
+    <div id="detailModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 10px; max-width: 600px; width: 90%;">
+            <h3 style="margin-bottom: 20px;">操作详情</h3>
+            <div id="detailContent"></div>
+            <button onclick="closeDetails()" style="margin-top: 20px; padding: 10px 20px; background: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer;">关闭</button>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let totalPages = 10; // 这里应该从服务器获取
+        let allLogs = <%- JSON.stringify(logs) %>;
+        let filteredLogs = [...allLogs];
+
+        function applyFilters() {
+            const levelFilter = document.getElementById('levelFilter').value;
+            const actionFilter = document.getElementById('actionFilter').value;
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+
+            filteredLogs = allLogs.filter(log => {
+                let match = true;
+
+                if (levelFilter && log.level !== levelFilter) {
+                    match = false;
+                }
+
+                if (actionFilter && log.action !== actionFilter) {
+                    match = false;
+                }
+
+                if (dateFrom) {
+                    const logDate = new Date(log.createdAt).toISOString().split('T')[0];
+                    if (logDate < dateFrom) {
+                        match = false;
+                    }
+                }
+
+                if (dateTo) {
+                    const logDate = new Date(log.createdAt).toISOString().split('T')[0];
+                    if (logDate > dateTo) {
+                        match = false;
+                    }
+                }
+
+                return match;
+            });
+
+            updateTable();
+        }
+
+        function updateTable() {
+            const tbody = document.querySelector('#logsTable tbody');
+            tbody.innerHTML = '';
+
+            filteredLogs.forEach(log => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${new Date(log.createdAt).toLocaleString('zh-CN')}</td>
+                    <td>${log.adminName}</td>
+                    <td><span class="action-type">${log.action}</span></td>
+                    <td><span class="log-level ${log.level}">${log.level}</span></td>
+                    <td>${log.description}</td>
+                    <td>${log.ipAddress}</td>
+                    <td>
+                        ${log.details ? 
+                            `<button onclick="showDetails('${log.id}')" style="padding: 4px 8px; border: 1px solid #ced4da; background: white; border-radius: 3px; cursor: pointer;">查看</button>` : 
+                            '-'
+                        }
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function showDetails(logId) {
+            const log = allLogs.find(l => l.id === logId);
+            if (log && log.details) {
+                document.getElementById('detailContent').innerHTML = `
+                    <p><strong>操作ID:</strong> ${log.id}</p>
+                    <p><strong>时间:</strong> ${new Date(log.createdAt).toLocaleString('zh-CN')}</p>
+                    <p><strong>管理员:</strong> ${log.adminName}</p>
+                    <p><strong>操作:</strong> ${log.action}</p>
+                    <p><strong>描述:</strong> ${log.description}</p>
+                    <p><strong>详细信息:</strong></p>
+                    <pre style="background: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto;">${JSON.stringify(log.details, null, 2)}</pre>
+                `;
+                document.getElementById('detailModal').style.display = 'block';
+            }
+        }
+
+        function closeDetails() {
+            document.getElementById('detailModal').style.display = 'none';
+        }
+
+        function changePage(page) {
+            if (page >= 1 && page <= totalPages) {
+                currentPage = page;
+                // 这里应该重新加载数据
+                console.log('切换到第', page, '页');
+            }
+        }
+
+        function exportLogs() {
+            const format = prompt('选择导出格式 (csv/json):', 'csv');
+            if (format === 'csv' || format === 'json') {
+                window.location.href = `/admin/logs/export?format=${format}`;
+            }
+        }
+
+        // 点击模态框外部关闭
+        document.getElementById('detailModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDetails();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文章审核 - 管理后台</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      color: #4a5568;
+      font-size: 2rem;
+      font-weight: 300;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 15px;
+    }
+
+    .nav-link {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(102, 126, 234, 0.3);
+    }
+
+    .nav-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .content-section {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 35px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .section-header h2 {
+      color: #4a5568;
+      font-size: 1.8rem;
+      font-weight: 300;
+    }
+
+    .batch-actions {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: 1px solid rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+      color: white;
+      border: 1px solid rgba(72, 187, 120, 0.3);
+    }
+
+    .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(72, 187, 120, 0.3);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+      color: white;
+      border: 1px solid rgba(245, 101, 101, 0.3);
+    }
+
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(245, 101, 101, 0.3);
+    }
+
+    .posts-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .posts-table th,
+    .posts-table td {
+      padding: 15px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .posts-table th {
+      background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+      font-weight: 600;
+      color: #4a5568;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .posts-table tr:hover {
+      background: #f7fafc;
+    }
+
+    .post-title {
+      font-weight: 600;
+      color: #2d3748;
+      max-width: 300px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .post-content {
+      max-width: 400px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #718096;
+    }
+
+    .post-author {
+      color: #4a5568;
+      font-weight: 500;
+    }
+
+    .post-date {
+      color: #718096;
+      font-size: 14px;
+    }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-draft {
+      background: rgba(251, 191, 36, 0.2);
+      color: #f59e0b;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      padding: 8px 16px;
+      font-size: 12px;
+    }
+
+    .checkbox {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .alert {
+      padding: 15px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-weight: 500;
+      display: none;
+    }
+
+    .alert-success {
+      background: rgba(72, 187, 120, 0.1);
+      color: #38a169;
+      border: 1px solid rgba(72, 187, 120, 0.3);
+    }
+
+    .alert-error {
+      background: rgba(245, 101, 101, 0.1);
+      color: #e53e3e;
+      border: 1px solid rgba(245, 101, 101, 0.3);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #718096;
+    }
+
+    .empty-state h3 {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+      color: #4a5568;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #718096;
+    }
+
+    .spinner {
+      border: 3px solid #e2e8f0;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Quill编辑器内容样式支持 */
+    .post-content {
+      max-width: 300px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .post-content p {
+      margin: 0;
+      display: inline;
+    }
+
+    .post-content strong {
+      font-weight: bold;
+      color: #2d3748;
+    }
+
+    .post-content em {
+      font-style: italic;
+    }
+
+    .post-content .ql-align-center,
+    .post-content .ql-align-right,
+    .post-content .ql-align-left,
+    .post-content .ql-align-justify {
+      text-align: inherit;
+    }
+
+    .post-content h1, .post-content h2, .post-content h3,
+    .post-content h4, .post-content h5, .post-content h6 {
+      color: #2d3748;
+      margin: 0;
+      display: inline;
+      font-weight: 600;
+      font-size: inherit;
+    }
+
+    .post-content ul, .post-content ol {
+      margin: 0;
+      padding: 0;
+      display: inline;
+    }
+
+    .post-content li {
+      display: inline;
+    }
+
+    .post-content blockquote {
+      margin: 0;
+      padding: 0;
+      border: none;
+      display: inline;
+      font-style: italic;
+    }
+
+    .post-content code {
+      background: rgba(226, 232, 240, 0.8);
+      padding: 0.1rem 0.2rem;
+      border-radius: 2px;
+      font-family: 'Courier New', monospace;
+      color: #2b6cb0;
+      font-size: 0.8rem;
+    }
+
+    .post-content pre {
+      display: inline;
+      background: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .post-content a {
+      color: #3182ce;
+      text-decoration: none;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px;
+      }
+      
+      .header {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+      }
+      
+      .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      
+      .section-header {
+        flex-direction: column;
+        gap: 20px;
+        align-items: stretch;
+      }
+      
+      .batch-actions {
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      
+      .posts-table {
+        font-size: 14px;
+      }
+      
+      .posts-table th,
+      .posts-table td {
+        padding: 10px 8px;
+      }
+      
+      .post-title,
+      .post-content {
+        max-width: 150px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 页面头部 -->
+    <div class="header">
+      <h1>文章审核管理</h1>
+      <div class="nav-links">
+        <a href="/admin" class="nav-link">返回首页</a>
+        <a href="/admin/posts" class="nav-link">文章管理</a>
+        <a href="/posts" class="nav-link">我的文章</a>
+      </div>
+    </div>
+
+    <!-- 内容区域 -->
+    <div class="content-section">
+      <div id="alert" class="alert"></div>
+      
+      <div class="section-header">
+        <h2>待审核文章 (<span id="post-count"><%= posts.length %></span>)</h2>
+        <div class="batch-actions">
+          <button class="btn btn-primary btn-sm" onclick="selectAll()">全选</button>
+          <button class="btn btn-primary btn-sm" onclick="selectNone()">取消全选</button>
+          <button class="btn btn-success" onclick="batchPublish()" id="batch-publish-btn" disabled>
+            批量发布 (<span id="selected-count">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <% if (posts.length === 0) { %>
+        <div class="empty-state">
+          <h3>暂无待审核文章</h3>
+          <p>所有文章都已审核完成</p>
+        </div>
+      <% } else { %>
+        <table class="posts-table">
+          <thead>
+            <tr>
+              <th width="50">
+                <input type="checkbox" class="checkbox" id="select-all-checkbox" onchange="toggleSelectAll()">
+              </th>
+              <th>标题</th>
+              <th>内容预览</th>
+              <th>作者</th>
+              <th>创建时间</th>
+              <th>状态</th>
+              <th width="200">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% posts.forEach(post => { %>
+              <tr>
+                <td>
+                  <input type="checkbox" class="checkbox post-checkbox" value="<%= post.id %>" onchange="updateBatchButton()">
+                </td>
+                <td>
+                  <div class="post-title" title="<%= post.title %>"><%= post.title %></div>
+                </td>
+                <td>
+                  <div class="post-content" title="<%= post.content %>"><%- post.content %></div>
+                </td>
+                <td>
+                  <div class="post-author"><%= post.author.name %></div>
+                </td>
+                <td>
+                  <div class="post-date"><%= new Date(post.createdAt).toLocaleDateString('zh-CN') %></div>
+                </td>
+                <td>
+                  <span class="status-badge status-draft">草稿</span>
+                </td>
+                <td>
+                  <div class="actions">
+                    <button class="btn btn-success btn-sm" onclick="publishPost(<%= post.id %>)">发布</button>
+                    <button class="btn btn-primary btn-sm" onclick="editPost(<%= post.id %>)">编辑</button>
+                    <button class="btn btn-danger btn-sm" onclick="deletePost(<%= post.id %>)">删除</button>
+                  </div>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+  </div>
+
+  <script>
+    // 显示提示信息
+    function showAlert(message, type = 'error') {
+      const alert = document.getElementById('alert');
+      alert.textContent = message;
+      alert.className = `alert alert-${type}`;
+      alert.style.display = 'block';
+      
+      setTimeout(() => {
+        alert.style.display = 'none';
+      }, 5000);
+    }
+
+    // 全选
+    function selectAll() {
+      const checkboxes = document.querySelectorAll('.post-checkbox');
+      checkboxes.forEach(checkbox => {
+        checkbox.checked = true;
+      });
+      document.getElementById('select-all-checkbox').checked = true;
+      updateBatchButton();
+    }
+
+    // 取消全选
+    function selectNone() {
+      const checkboxes = document.querySelectorAll('.post-checkbox');
+      checkboxes.forEach(checkbox => {
+        checkbox.checked = false;
+      });
+      document.getElementById('select-all-checkbox').checked = false;
+      updateBatchButton();
+    }
+
+    // 切换全选状态
+    function toggleSelectAll() {
+      const selectAllCheckbox = document.getElementById('select-all-checkbox');
+      const checkboxes = document.querySelectorAll('.post-checkbox');
+      
+      checkboxes.forEach(checkbox => {
+        checkbox.checked = selectAllCheckbox.checked;
+      });
+      
+      updateBatchButton();
+    }
+
+    // 更新批量操作按钮状态
+    function updateBatchButton() {
+      const checkedBoxes = document.querySelectorAll('.post-checkbox:checked');
+      const batchButton = document.getElementById('batch-publish-btn');
+      const selectedCount = document.getElementById('selected-count');
+      
+      selectedCount.textContent = checkedBoxes.length;
+      batchButton.disabled = checkedBoxes.length === 0;
+      
+      // 更新全选复选框状态
+      const allCheckboxes = document.querySelectorAll('.post-checkbox');
+      const selectAllCheckbox = document.getElementById('select-all-checkbox');
+      
+      if (checkedBoxes.length === 0) {
+        selectAllCheckbox.indeterminate = false;
+        selectAllCheckbox.checked = false;
+      } else if (checkedBoxes.length === allCheckboxes.length) {
+        selectAllCheckbox.indeterminate = false;
+        selectAllCheckbox.checked = true;
+      } else {
+        selectAllCheckbox.indeterminate = true;
+      }
+    }
+
+    // 批量发布
+    async function batchPublish() {
+      const checkedBoxes = document.querySelectorAll('.post-checkbox:checked');
+      
+      if (checkedBoxes.length === 0) {
+        showAlert('请选择要发布的文章');
+        return;
+      }
+      
+      if (!confirm(`确定要发布选中的 ${checkedBoxes.length} 篇文章吗？`)) {
+        return;
+      }
+      
+      const postIds = Array.from(checkedBoxes).map(checkbox => checkbox.value);
+      
+      try {
+        const response = await fetch('/admin/posts/batch-publish', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'include',
+          body: JSON.stringify({ postIds })
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          showAlert(data.message, 'success');
+          
+          // 刷新页面
+          setTimeout(() => {
+            window.location.reload();
+          }, 1500);
+        } else {
+          const data = await response.json();
+          showAlert(data.error || '批量发布失败');
+        }
+      } catch (error) {
+        console.error('批量发布失败:', error);
+        showAlert('网络错误，请稍后重试');
+      }
+    }
+
+    // 发布单篇文章
+    async function publishPost(postId) {
+      if (!confirm('确定要发布这篇文章吗？')) {
+        return;
+      }
+      
+      try {
+        const response = await fetch('/admin/posts/batch-publish', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'include',
+          body: JSON.stringify({ postIds: [postId.toString()] })
+        });
+        
+        if (response.ok) {
+          showAlert('文章发布成功！', 'success');
+          
+          // 刷新页面
+          setTimeout(() => {
+            window.location.reload();
+          }, 1500);
+        } else {
+          const data = await response.json();
+          showAlert(data.error || '发布失败');
+        }
+      } catch (error) {
+        console.error('发布文章失败:', error);
+        showAlert('网络错误，请稍后重试');
+      }
+    }
+
+    // 编辑文章
+    function editPost(postId) {
+      window.location.href = `/admin/posts/${postId}/edit`;
+    }
+
+    // 删除文章
+    async function deletePost(postId) {
+      if (!confirm('确定要删除这篇文章吗？此操作不可撤销。')) {
+        return;
+      }
+      
+      try {
+        const response = await fetch(`/admin/posts/${postId}`, {
+          method: 'DELETE',
+          credentials: 'include'
+        });
+        
+        if (response.ok) {
+          showAlert('文章删除成功！', 'success');
+          
+          // 刷新页面
+          setTimeout(() => {
+            window.location.reload();
+          }, 1500);
+        } else {
+          const data = await response.json();
+          showAlert(data.error || '删除失败');
+        }
+      } catch (error) {
+        console.error('删除文章失败:', error);
+        showAlert('网络错误，请稍后重试');
+      }
+    }
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', function() {
+      updateBatchButton();
+    });
+  </script>
+</body>
+</html>

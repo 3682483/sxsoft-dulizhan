@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= title %></title>
+    <link rel='stylesheet' href='/stylesheets/style.css' />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Quill.js CSS for content styling -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 25%, #334155 50%, #475569 75%, #64748b 100%);
+        min-height: 100vh;
+        color: #e2e8f0;
+        line-height: 1.6;
+      }
+
+      /* 头部导航 */
+      .header {
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(20px);
+        padding: 1rem 0;
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .nav-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #60a5fa;
+        text-decoration: none;
+        text-shadow: 0 0 20px rgba(96, 165, 250, 0.5);
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 1rem;
+      }
+
+      .nav-link {
+        padding: 0.6rem 1.2rem;
+        background: linear-gradient(135deg, #1e40af 0%, #3730a3 100%);
+        color: #e2e8f0;
+        text-decoration: none;
+        border-radius: 12px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(30, 64, 175, 0.3);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+      }
+
+      .nav-link:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(30, 64, 175, 0.5);
+        background: linear-gradient(135deg, #2563eb 0%, #4338ca 100%);
+        border-color: rgba(59, 130, 246, 0.6);
+      }
+
+      .nav-link.posts {
+        background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+        box-shadow: 0 4px 15px rgba(15, 118, 110, 0.3);
+        border-color: rgba(20, 184, 166, 0.3);
+      }
+
+      .nav-link.posts:hover {
+        box-shadow: 0 8px 25px rgba(15, 118, 110, 0.5);
+        background: linear-gradient(135deg, #14b8a6 0%, #0891b2 100%);
+        border-color: rgba(20, 184, 166, 0.6);
+      }
+
+      /* 主要内容区域 */
+      .main-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+
+      .hero-section {
+        text-align: center;
+        color: #f1f5f9;
+        margin-bottom: 3rem;
+        padding: 2rem 0;
+      }
+
+      .hero-title {
+        font-size: 3.5rem;
+        font-weight: 200;
+        margin-bottom: 1rem;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #34d399 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .hero-subtitle {
+        font-size: 1.3rem;
+        opacity: 0.8;
+        margin-bottom: 2rem;
+        color: #cbd5e1;
+        font-weight: 300;
+      }
+
+      /* 文章列表 */
+      .articles-section {
+        background: rgba(30, 41, 59, 0.8);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        padding: 2.5rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(100, 116, 139, 0.2);
+      }
+
+      .section-title {
+        font-size: 2.2rem;
+        color: #f1f5f9;
+        margin-bottom: 2rem;
+        text-align: center;
+        position: relative;
+        font-weight: 300;
+      }
+
+      .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 4px;
+        background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #34d399 100%);
+        border-radius: 2px;
+        box-shadow: 0 0 20px rgba(96, 165, 250, 0.5);
+      }
+
+      .articles-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+      }
+
+      .article-card {
+        background: rgba(51, 65, 85, 0.6);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        transition: all 0.4s ease;
+        border: 1px solid rgba(100, 116, 139, 0.3);
+        backdrop-filter: blur(10px);
+      }
+
+      .article-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        border-color: rgba(96, 165, 250, 0.5);
+        background: rgba(51, 65, 85, 0.8);
+      }
+
+      .article-title {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: #f1f5f9;
+        margin-bottom: 0.8rem;
+        line-height: 1.4;
+      }
+
+      .article-content {
+        color: #cbd5e1;
+        margin-bottom: 1.2rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-height: 1.6;
+      }
+
+      /* Quill编辑器内容样式支持 */
+      .article-content p {
+        margin-bottom: 0.5rem;
+      }
+
+      .article-content strong {
+        font-weight: bold;
+        color: #f1f5f9;
+      }
+
+      .article-content em {
+        font-style: italic;
+      }
+
+      .article-content .ql-align-center {
+        text-align: center;
+      }
+
+      .article-content .ql-align-right {
+        text-align: right;
+      }
+
+      .article-content .ql-align-left {
+        text-align: left;
+      }
+
+      .article-content .ql-align-justify {
+        text-align: justify;
+      }
+
+      .article-content h1, .article-content h2, .article-content h3,
+      .article-content h4, .article-content h5, .article-content h6 {
+        color: #f1f5f9;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+      }
+
+      .article-content ul, .article-content ol {
+        margin-left: 1.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .article-content blockquote {
+        border-left: 4px solid #60a5fa;
+        padding-left: 1rem;
+        margin: 1rem 0;
+        font-style: italic;
+        color: #94a3b8;
+      }
+
+      .article-content code {
+        background: rgba(51, 65, 85, 0.8);
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+        font-family: 'Courier New', monospace;
+        color: #34d399;
+      }
+
+      .article-content pre {
+        background: rgba(51, 65, 85, 0.8);
+        padding: 1rem;
+        border-radius: 8px;
+        overflow-x: auto;
+        margin: 1rem 0;
+      }
+
+      .article-content a {
+        color: #60a5fa;
+        text-decoration: none;
+      }
+
+      .article-content a:hover {
+        text-decoration: underline;
+      }
+
+      .article-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(100, 116, 139, 0.3);
+        font-size: 0.9rem;
+        color: #94a3b8;
+      }
+
+      .article-author {
+        font-weight: 500;
+        color: #60a5fa;
+      }
+
+      .article-date {
+        font-size: 0.85rem;
+        color: #94a3b8;
+      }
+
+      .no-articles {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 1.1rem;
+        padding: 3rem;
+        background: rgba(51, 65, 85, 0.4);
+        border-radius: 16px;
+        border: 2px dashed rgba(100, 116, 139, 0.4);
+      }
+
+      .no-articles-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+      }
+
+      /* 响应式设计 */
+      @media (max-width: 768px) {
+        body {
+          padding: 0;
+        }
+
+        .nav-container {
+          padding: 0 0.5rem;
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .hero-title {
+          font-size: 2rem;
+        }
+
+        .main-content {
+          padding: 0.5rem;
+        }
+
+        .hero-section {
+          padding: 2rem 0.5rem;
+        }
+
+        .articles-section {
+          margin: 1rem 0.5rem;
+          padding: 1.5rem;
+        }
+
+        .articles-grid {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+        }
+
+        .article-card {
+          padding: 1.5rem;
+        }
+
+        .nav-links {
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+      }
+
+      /* 更小屏幕优化 */
+      @media (max-width: 480px) {
+        .nav-container {
+          padding: 0 0.25rem;
+        }
+
+        .main-content {
+          padding: 0.25rem;
+        }
+
+        .hero-section {
+          padding: 1.5rem 0.25rem;
+        }
+
+        .articles-section {
+          margin: 0.5rem 0.25rem;
+          padding: 1rem;
+        }
+
+        .article-card {
+          padding: 1rem;
+        }
+
+        .hero-title {
+          font-size: 1.8rem;
+        }
+
+        .hero-subtitle {
+          font-size: 1rem;
+        }
+      }
+
+      /* 用户信息显示 */
+      .user-info {
+        color: #60a5fa;
+        font-weight: 500;
+        padding: 0.5rem 1rem;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(96, 165, 250, 0.3);
+      }
+
+      .user-info:hover {
+        background: rgba(96, 165, 250, 0.1);
+        border-color: rgba(96, 165, 250, 0.5);
+        text-shadow: 0 0 10px rgba(96, 165, 250, 0.5);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 头部导航 -->
+    <header class="header">
+      <div class="nav-container">
+        <a href="/" class="logo"><%= title %></a>
+        <div class="nav-links">
+          <% if (user) { %>
+            <a href="/auth/profile" class="user-info" style="text-decoration: none; cursor: pointer;">欢迎，<%= user.name %></a>
+            <a href="/posts" class="nav-link posts">文章管理</a>
+            <% if (isAdmin) { %>
+              <a href="/admin" class="nav-link admin" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; border-radius: 6px; padding: 8px 16px; margin: 0 5px;">管理中心</a>
+            <% } %>
+            <button onclick="logout()" class="nav-link" style="border: none; cursor: pointer;">退出登录</button>
+          <% } else { %>
+            <a href="/auth" class="nav-link">登录/注册</a>
+          <% } %>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主要内容 -->
+    <main class="main-content">
+      <!-- 英雄区域 -->
+      <section class="hero-section">
+        <h1 class="hero-title">欢迎来到 <%= title %></h1>
+        <p class="hero-subtitle">发现精彩内容，分享你的想法</p>
+      </section>
+
+      <!-- 文章列表区域 -->
+      <section class="articles-section">
+        <h2 class="section-title">最新文章</h2>
+        
+        <% if (posts && posts.length > 0) { %>
+          <div class="articles-grid">
+            <% posts.forEach(function(post) { %>
+              <article class="article-card">
+                <h3 class="article-title"><%= post.title %></h3>
+                <div class="article-content"><%- post.content %></div>
+                <div class="article-meta">
+                  <span class="article-author">作者：<%= post.author.name %></span>
+                  <span class="article-date"><%= new Date(post.createdAt).toLocaleDateString('zh-CN') %></span>
+                </div>
+              </article>
+            <% }); %>
+          </div>
+        <% } else { %>
+          <div class="no-articles">
+            <div class="no-articles-icon">📝</div>
+            <p>暂无文章，<a href="/posts" style="color: #667eea; text-decoration: none;">去发布第一篇文章吧！</a></p>
+          </div>
+        <% } %>
+      </section>
+    </main>
+
+    <script>
+      async function logout() {
+        try {
+          const response = await fetch('/auth/logout', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          });
+
+          if (response.ok) {
+            // 退出成功，重新加载页面以更新状态
+            window.location.reload();
+          } else {
+            console.error('退出登录失败');
+          }
+        } catch (error) {
+          console.error('退出登录时发生错误:', error);
+        }
+      }
+    </script>
+  </body>
+</html>

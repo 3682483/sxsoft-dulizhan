@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= post ? '编辑文章' : '新建文章' %> - 管理后台</title>
+    <!-- Quill.js CDN -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .nav-container {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            padding: 10px 20px;
+            background: white;
+            color: #495057;
+            text-decoration: none;
+            border-radius: 25px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .back-button {
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            margin-left: auto;
+        }
+
+        .back-button:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+        }
+
+        .tags-input {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            min-height: 45px;
+        }
+
+        .tag {
+            background: #667eea;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tag .remove {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .tag-input {
+            border: none;
+            outline: none;
+            flex: 1;
+            min-width: 100px;
+            padding: 4px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .editor-container {
+            margin-bottom: 25px;
+        }
+
+        .preview-container {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            background: #f8f9fa;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .preview-container h3 {
+            margin-bottom: 15px;
+            color: #495057;
+        }
+
+        .preview-content {
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .nav-links {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><%= post ? '编辑文章' : '新建文章' %></h1>
+            <p><%= post ? '修改文章内容和设置' : '创建新的文章内容' %></p>
+        </div>
+
+        <div class="nav-container">
+            <div class="nav-links">
+                <a href="/admin" class="nav-link">仪表板</a>
+                <a href="/admin/users" class="nav-link">用户管理</a>
+                <a href="/admin/posts" class="nav-link active">文章管理</a>
+                <a href="/admin/comments" class="nav-link">评论管理</a>
+                <a href="/admin/analytics" class="nav-link">数据分析</a>
+                <a href="/admin/backup" class="nav-link">数据备份</a>
+                <a href="/admin/logs" class="nav-link">操作日志</a>
+                <a href="/admin/settings" class="nav-link">系统设置</a>
+                <a href="/admin/posts" class="back-button">返回文章列表</a>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="form-container">
+                <form id="postForm" action="<%= post ? `/admin/posts/${post.id}` : '/admin/posts' %>" method="POST">
+                    <% if (post) { %>
+                    <input type="hidden" name="_method" value="PUT">
+                    <% } %>
+                    
+                    <div class="form-group">
+                        <label for="title">文章标题 *</label>
+                        <input type="text" id="title" name="title" value="<%= post ? post.title : '' %>" required placeholder="请输入文章标题">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status">发布状态</label>
+                        <select id="status" name="published">
+                            <option value="false" <%= post && !post.published ? 'selected' : '' %>>草稿</option>
+                            <option value="true" <%= post && post.published ? 'selected' : '' %>>已发布</option>
+                        </select>
+                    </div>
+
+
+
+                    <div class="form-group editor-container">
+                         <label for="content">文章内容 *</label>
+                         <div id="editor" style="height: 400px;"></div>
+                         <textarea id="content" name="content" required style="display: none;"><%= post ? post.content : '' %></textarea>
+                     </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn btn-secondary" onclick="togglePreview()">预览</button>
+                        <button type="button" class="btn btn-primary" onclick="saveDraft()">保存草稿</button>
+                        <button type="submit" class="btn btn-success">发布文章</button>
+                        <a href="/admin/posts" class="btn btn-secondary">取消</a>
+                        <% if (post) { %>
+                        <button type="button" class="btn btn-danger" onclick="deletePost()">删除文章</button>
+                        <% } %>
+                    </div>
+                </form>
+
+                <div class="preview-container" id="previewContainer">
+                    <h3>文章预览</h3>
+                    <div class="preview-content" id="previewContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quill编辑器实例
+         let quill;
+
+         // 初始化Quill编辑器
+         document.addEventListener('DOMContentLoaded', function() {
+             quill = new Quill('#editor', {
+                 theme: 'snow',
+                 modules: {
+                     toolbar: [
+                         [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+                         ['bold', 'italic', 'underline', 'strike'],
+                         [{ 'color': [] }, { 'background': [] }],
+                         [{ 'align': [] }],
+                         [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                         [{ 'indent': '-1'}, { 'indent': '+1' }],
+                         ['link', 'image', 'video'],
+                         ['blockquote', 'code-block'],
+                         ['clean']
+                     ]
+                 },
+                 placeholder: '请输入文章内容...',
+             });
+             
+             // 设置初始内容
+             const initialContent = document.getElementById('content').value;
+             if (initialContent) {
+                 quill.root.innerHTML = initialContent;
+             }
+             
+             // 监听内容变化
+             quill.on('text-change', function() {
+                 document.getElementById('content').value = quill.root.innerHTML;
+             });
+         });
+
+
+
+        // 预览功能
+        function togglePreview() {
+            const previewContainer = document.getElementById('previewContainer');
+            const previewContent = document.getElementById('previewContent');
+            
+            if (previewContainer.style.display === 'none' || !previewContainer.style.display) {
+                // 获取编辑器内容
+                 const title = document.getElementById('title').value;
+                 const content = quill ? quill.root.innerHTML : document.getElementById('content').value;
+                 
+                 previewContent.innerHTML = `
+                     <h2>${title || '无标题'}</h2>
+                     <div>${content || '无内容'}</div>
+                 `;
+                
+                previewContainer.style.display = 'block';
+                previewContainer.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                previewContainer.style.display = 'none';
+            }
+        }
+
+        // 保存草稿
+        function saveDraft() {
+            const title = document.getElementById('title').value.trim();
+             const content = quill ? quill.root.innerHTML.trim() : document.getElementById('content').value.trim();
+             
+             if (!title) {
+                 alert('请输入文章标题');
+                 return;
+             }
+             
+             if (!content || content === '<p><br></p>') {
+                 alert('请输入文章内容');
+                 return;
+             }
+             
+             // 更新textarea内容
+             if (quill) {
+                 document.getElementById('content').value = quill.root.innerHTML;
+             }
+
+            
+            // 获取表单数据
+            const formData = new FormData(document.getElementById('postForm'));
+            const data = Object.fromEntries(formData.entries());
+            data.published = 'false'; // 强制设置为草稿
+            
+            // 确定请求方法和URL
+            const isEdit = <%= post ? 'true' : 'false' %>;
+            const method = isEdit ? 'PUT' : 'POST';
+            const url = isEdit ? `/admin/posts/<%= post ? post.id : '' %>` : '/admin/posts';
+            
+            // 发送请求
+            fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    alert('草稿保存成功');
+                    if (!isEdit) {
+                        window.location.href = '/admin/posts';
+                    }
+                } else {
+                    alert(result.error || '保存失败');
+                }
+            })
+            .catch(error => {
+                console.error('保存失败:', error);
+                alert('保存失败，请重试');
+            });
+        }
+
+        // 删除文章
+        function deletePost() {
+            if (confirm('确定要删除这篇文章吗？此操作不可恢复！')) {
+                fetch(`/admin/posts/<%= post ? post.id : '' %>`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        alert(result.message);
+                        window.location.href = '/admin/posts';
+                    } else {
+                        alert(result.error || '删除失败');
+                    }
+                })
+                .catch(error => {
+                    console.error('删除失败:', error);
+                    alert('删除失败，请重试');
+                });
+            }
+        }
+
+        // 表单提交前的验证
+        document.getElementById('postForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('title').value.trim();
+             const content = quill ? quill.root.innerHTML.trim() : document.getElementById('content').value.trim();
+             
+             if (!title) {
+                 alert('请输入文章标题');
+                 return;
+             }
+             
+             if (!content || content === '<p><br></p>') {
+                 alert('请输入文章内容');
+                 return;
+             }
+             
+             // 更新textarea内容
+             if (quill) {
+                 document.getElementById('content').value = quill.root.innerHTML;
+             }
+
+            
+            // 获取表单数据
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData.entries());
+            
+            // 确保内容是最新的
+            if (editorInstance) {
+                data.content = editorInstance.getContent();
+            }
+            
+            // 确定请求方法和URL
+            const isEdit = <%= post ? 'true' : 'false' %>;
+            const method = isEdit ? 'PUT' : 'POST';
+            const url = isEdit ? `/admin/posts/<%= post ? post.id : '' %>` : '/admin/posts';
+            
+            // 发送请求
+            fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    alert(result.message);
+                    window.location.href = '/admin/posts';
+                } else {
+                    alert(result.error || '操作失败');
+                }
+            })
+            .catch(error => {
+                console.error('提交失败:', error);
+                alert('提交失败，请重试');
+            });
+        });
+
+
+    </script>
+</body>
+</html>

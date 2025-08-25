@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>系统设置 - 管理员面板</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 25%, #334155 50%, #475569 75%, #64748b 100%);
+      min-height: 100vh;
+      color: #e2e8f0;
+    }
+
+    .admin-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .admin-header {
+      background: rgba(30, 41, 59, 0.9);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(100, 116, 139, 0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .admin-header h1 {
+      color: #f1f5f9;
+      font-size: 2.5rem;
+      font-weight: 200;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .admin-nav {
+      display: flex;
+      gap: 20px;
+    }
+
+    .nav-link {
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      background: rgba(51, 65, 85, 0.6);
+      border: 1px solid rgba(100, 116, 139, 0.3);
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .nav-link:hover {
+      background: rgba(59, 130, 246, 0.8);
+      border-color: rgba(59, 130, 246, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+    }
+
+    .nav-link.active {
+      background: rgba(34, 197, 94, 0.8);
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .settings-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+
+    .settings-section {
+      background: rgba(30, 41, 59, 0.9);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(100, 116, 139, 0.3);
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      color: #f1f5f9;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-icon {
+      width: 24px;
+      height: 24px;
+      background: rgba(59, 130, 246, 0.8);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      color: #cbd5e1;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid rgba(100, 116, 139, 0.3);
+      border-radius: 8px;
+      background: rgba(51, 65, 85, 0.6);
+      color: #e2e8f0;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: rgba(59, 130, 246, 0.5);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .form-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .checkbox-input {
+      width: 18px;
+      height: 18px;
+      accent-color: #3b82f6;
+    }
+
+    .checkbox-label {
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background: rgba(59, 130, 246, 0.8);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: rgba(59, 130, 246, 1);
+      transform: translateY(-1px);
+    }
+
+    .btn-success {
+      background: rgba(34, 197, 94, 0.8);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: rgba(34, 197, 94, 1);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.8);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 1);
+      transform: translateY(-1px);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .back-button {
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      background: rgba(51, 65, 85, 0.6);
+      border: 1px solid rgba(100, 116, 139, 0.3);
+      transition: all 0.3s ease;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back-button:hover {
+      background: rgba(59, 130, 246, 0.8);
+      border-color: rgba(59, 130, 246, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+    }
+
+    .alert {
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .alert-success {
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #22c55e;
+    }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #ef4444;
+    }
+
+    @media (max-width: 768px) {
+      .admin-header {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+      }
+
+      .admin-nav {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .settings-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <div class="admin-header">
+      <div>
+        <h1>系统设置</h1>
+        <p style="color: #94a3b8; margin-top: 10px;">管理网站配置和系统参数</p>
+      </div>
+      <div class="admin-nav">
+        <a href="/admin" class="nav-link">仪表板</a>
+        <a href="/admin/users" class="nav-link">用户管理</a>
+        <a href="/admin/posts" class="nav-link">文章管理</a>
+        <a href="/admin/comments" class="nav-link">评论管理</a>
+        <a href="/admin/analytics" class="nav-link">数据分析</a>
+        <a href="/admin/backup" class="nav-link">数据备份</a>
+        <a href="/admin/logs" class="nav-link">操作日志</a>
+        <a href="/admin/settings" class="nav-link active">系统设置</a>
+        <a href="/" class="back-button">
+          <span>←</span>
+          返回首页
+        </a>
+      </div>
+    </div>
+
+    <div id="alertContainer"></div>
+
+    <div class="settings-container">
+      <!-- 网站配置 -->
+      <div class="settings-section">
+        <h2 class="section-title">
+          <div class="section-icon">🌐</div>
+          网站配置
+        </h2>
+        <form id="websiteForm">
+          <div class="form-group">
+            <label class="form-label" for="siteName">网站名称</label>
+            <input type="text" id="siteName" name="siteName" class="form-input" value="<%= settings.siteName || 'My Blog' %>">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="siteDescription">网站描述</label>
+            <textarea id="siteDescription" name="siteDescription" class="form-textarea"><%= settings.siteDescription || '' %></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="siteKeywords">网站关键词</label>
+            <input type="text" id="siteKeywords" name="siteKeywords" class="form-input" value="<%= settings.siteKeywords || '' %>" placeholder="用逗号分隔">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="adminEmail">管理员邮箱</label>
+            <input type="email" id="adminEmail" name="adminEmail" class="form-input" value="<%= settings.adminEmail || '' %>">
+          </div>
+          <div class="form-checkbox">
+            <input type="checkbox" id="allowRegistration" name="allowRegistration" class="checkbox-input" <%= settings.allowRegistration ? 'checked' : '' %>>
+            <label class="checkbox-label" for="allowRegistration">允许用户注册</label>
+          </div>
+          <div class="form-checkbox">
+            <input type="checkbox" id="requireEmailVerification" name="requireEmailVerification" class="checkbox-input" <%= settings.requireEmailVerification ? 'checked' : '' %>>
+            <label class="checkbox-label" for="requireEmailVerification">需要邮箱验证</label>
+          </div>
+          <div class="btn-group">
+            <button type="submit" class="btn btn-primary">保存网站配置</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 邮件设置 -->
+      <div class="settings-section">
+        <h2 class="section-title">
+          <div class="section-icon">📧</div>
+          邮件设置
+        </h2>
+        <form id="emailForm">
+          <div class="form-group">
+            <label class="form-label" for="smtpHost">SMTP 服务器</label>
+            <input type="text" id="smtpHost" name="smtpHost" class="form-input" value="<%= settings.smtpHost || '' %>" placeholder="smtp.gmail.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="smtpPort">SMTP 端口</label>
+            <input type="number" id="smtpPort" name="smtpPort" class="form-input" value="<%= settings.smtpPort || 587 %>">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="smtpUser">SMTP 用户名</label>
+            <input type="text" id="smtpUser" name="smtpUser" class="form-input" value="<%= settings.smtpUser || '' %>">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="smtpPassword">SMTP 密码</label>
+            <input type="password" id="smtpPassword" name="smtpPassword" class="form-input" value="<%= settings.smtpPassword || '' %>">
+          </div>
+          <div class="form-checkbox">
+            <input type="checkbox" id="smtpSecure" name="smtpSecure" class="checkbox-input" <%= settings.smtpSecure ? 'checked' : '' %>>
+            <label class="checkbox-label" for="smtpSecure">使用 SSL/TLS</label>
+          </div>
+          <div class="btn-group">
+            <button type="submit" class="btn btn-primary">保存邮件设置</button>
+            <button type="button" class="btn btn-success" onclick="testEmail()">测试邮件</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 安全设置 -->
+      <div class="settings-section">
+        <h2 class="section-title">
+          <div class="section-icon">🔒</div>
+          安全设置
+        </h2>
+        <form id="securityForm">
+          <div class="form-group">
+            <label class="form-label" for="jwtSecret">JWT 密钥</label>
+            <input type="password" id="jwtSecret" name="jwtSecret" class="form-input" value="<%= settings.jwtSecret || '' %>" placeholder="留空则不修改">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sessionTimeout">会话超时时间（小时）</label>
+            <input type="number" id="sessionTimeout" name="sessionTimeout" class="form-input" value="<%= settings.sessionTimeout || 24 %>" min="1" max="168">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="maxLoginAttempts">最大登录尝试次数</label>
+            <input type="number" id="maxLoginAttempts" name="maxLoginAttempts" class="form-input" value="<%= settings.maxLoginAttempts || 5 %>" min="1" max="20">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="lockoutDuration">锁定时间（分钟）</label>
+            <input type="number" id="lockoutDuration" name="lockoutDuration" class="form-input" value="<%= settings.lockoutDuration || 15 %>" min="1" max="1440">
+          </div>
+          <div class="form-checkbox">
+            <input type="checkbox" id="enableTwoFactor" name="enableTwoFactor" class="checkbox-input" <%= settings.enableTwoFactor ? 'checked' : '' %>>
+            <label class="checkbox-label" for="enableTwoFactor">启用双因素认证</label>
+          </div>
+          <div class="form-checkbox">
+            <input type="checkbox" id="enableIpWhitelist" name="enableIpWhitelist" class="checkbox-input" <%= settings.enableIpWhitelist ? 'checked' : '' %>>
+            <label class="checkbox-label" for="enableIpWhitelist">启用 IP 白名单</label>
+          </div>
+          <div class="btn-group">
+            <button type="submit" class="btn btn-primary">保存安全设置</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 系统维护 -->
+      <div class="settings-section">
+        <h2 class="section-title">
+          <div class="section-icon">🔧</div>
+          系统维护
+        </h2>
+        <div class="form-group">
+          <label class="form-label">数据库操作</label>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" onclick="optimizeDatabase()">优化数据库</button>
+            <button type="button" class="btn btn-success" onclick="backupDatabase()">备份数据库</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">缓存管理</label>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" onclick="clearCache()">清除缓存</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">系统信息</label>
+          <div style="background: rgba(51, 65, 85, 0.6); padding: 15px; border-radius: 8px; font-family: monospace; font-size: 12px;">
+            <div>Node.js 版本: <%= process.version %></div>
+            <div>运行时间: <span id="uptime"></span></div>
+            <div>内存使用: <span id="memory"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 显示提示信息
+    function showAlert(message, type = 'success') {
+      const alertContainer = document.getElementById('alertContainer');
+      const alert = document.createElement('div');
+      alert.className = `alert alert-${type}`;
+      alert.textContent = message;
+      alert.style.display = 'block';
+      
+      alertContainer.innerHTML = '';
+      alertContainer.appendChild(alert);
+      
+      setTimeout(() => {
+        alert.style.display = 'none';
+      }, 5000);
+    }
+
+    // 网站配置表单提交
+    document.getElementById('websiteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+      
+      // 处理复选框
+      data.allowRegistration = document.getElementById('allowRegistration').checked;
+      data.requireEmailVerification = document.getElementById('requireEmailVerification').checked;
+      
+      try {
+        const response = await fetch('/admin/settings/website', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+          showAlert('网站配置已保存', 'success');
+        } else {
+          showAlert(result.error || '保存失败', 'error');
+        }
+      } catch (error) {
+        showAlert('保存失败，请重试', 'error');
+      }
+    });
+
+    // 邮件设置表单提交
+    document.getElementById('emailForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+      
+      data.smtpSecure = document.getElementById('smtpSecure').checked;
+      
+      try {
+        const response = await fetch('/admin/settings/email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+          showAlert('邮件设置已保存', 'success');
+        } else {
+          showAlert(result.error || '保存失败', 'error');
+        }
+      } catch (error) {
+        showAlert('保存失败，请重试', 'error');
+      }
+    });
+
+    // 安全设置表单提交
+    document.getElementById('securityForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+      
+      data.enableTwoFactor = document.getElementById('enableTwoFactor').checked;
+      data.enableIpWhitelist = document.getElementById('enableIpWhitelist').checked;
+      
+      try {
+        const response = await fetch('/admin/settings/security', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+          showAlert('安全设置已保存', 'success');
+        } else {
+          showAlert(result.error || '保存失败', 'error');
+        }
+      } catch (error) {
+        showAlert('保存失败，请重试', 'error');
+      }
+    });
+
+    // 测试邮件
+    async function testEmail() {
+      try {
+        const response = await fetch('/admin/settings/test-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+          showAlert('测试邮件发送成功', 'success');
+        } else {
+          showAlert(result.error || '测试邮件发送失败', 'error');
+        }
+      } catch (error) {
+        showAlert('测试邮件发送失败，请重试', 'error');
+      }
+    }
+
+    // 优化数据库
+    async function optimizeDatabase() {
+      if (!confirm('确定要优化数据库吗？此操作可能需要一些时间。')) return;
+      
+      try {
+        const response = await fetch('/admin/settings/optimize-db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+          showAlert('数据库优化完成', 'success');
+        } else {
+          showAlert(result.error || '数据库优化失败', 'error');
+        }
+      } catch (error) {
+        showAlert('数据库优化失败，请重试', 'error');
+      }
+    }
+
+    // 备份数据库
+    async function backupDatabase() {
+      if (!confirm('确定要备份数据库吗？')) return;
+      
+      try {
+        const response = await fetch('/admin/settings/backup-db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+          showAlert('数据库备份完成', 'success');
+        } else {
+          showAlert(result.error || '数据库备份失败', 'error');
+        }
+      } catch (error) {
+        showAlert('数据库备份失败，请重试', 'error');
+      }
+    }
+
+    // 清除缓存
+    async function clearCache() {
+      if (!confirm('确定要清除缓存吗？')) return;
+      
+      try {
+        const response = await fetch('/admin/settings/clear-cache', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+          showAlert('缓存清除完成', 'success');
+        } else {
+          showAlert(result.error || '缓存清除失败', 'error');
+        }
+      } catch (error) {
+        showAlert('缓存清除失败，请重试', 'error');
+      }
+    }
+
+    // 更新系统信息
+    function updateSystemInfo() {
+      const uptimeElement = document.getElementById('uptime');
+      const memoryElement = document.getElementById('memory');
+      
+      fetch('/admin/settings/system-info')
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            uptimeElement.textContent = data.uptime;
+            memoryElement.textContent = data.memory;
+          }
+        })
+        .catch(error => {
+          console.error('获取系统信息失败:', error);
+        });
+    }
+
+    // 页面加载时更新系统信息
+    document.addEventListener('DOMContentLoaded', function() {
+      updateSystemInfo();
+      // 每30秒更新一次系统信息
+      setInterval(updateSystemInfo, 30000);
+    });
+  </script>
+</body>
+</html>

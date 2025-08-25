@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户管理 - 管理员面板</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 25%, #334155 50%, #475569 75%, #64748b 100%);
+      min-height: 100vh;
+      color: #e2e8f0;
+    }
+
+    .admin-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .admin-header {
+      background: rgba(30, 41, 59, 0.9);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(100, 116, 139, 0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .admin-header h1 {
+      color: #f1f5f9;
+      font-size: 2.5rem;
+      font-weight: 200;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .admin-nav {
+      display: flex;
+      gap: 20px;
+    }
+
+    .nav-link {
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      background: rgba(51, 65, 85, 0.6);
+      border: 1px solid rgba(100, 116, 139, 0.3);
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .nav-link:hover {
+      background: rgba(59, 130, 246, 0.8);
+      border-color: rgba(59, 130, 246, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+    }
+
+    .nav-link.active {
+      background: rgba(34, 197, 94, 0.8);
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .users-section {
+      background: rgba(30, 41, 59, 0.9);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(100, 116, 139, 0.3);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .section-title {
+      font-size: 1.8rem;
+      color: #f1f5f9;
+      font-weight: 600;
+    }
+
+    .users-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 30px;
+    }
+
+    .users-table th,
+    .users-table td {
+      padding: 15px;
+      text-align: left;
+      border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+    }
+
+    .users-table th {
+      background: rgba(51, 65, 85, 0.6);
+      color: #f1f5f9;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .users-table td {
+      color: #cbd5e1;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .user-name {
+      color: #f1f5f9;
+      font-weight: 500;
+    }
+
+    .user-email {
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    .admin-badge {
+      background: rgba(34, 197, 94, 0.8);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    .user-badge {
+      background: rgba(100, 116, 139, 0.6);
+      color: #cbd5e1;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-toggle {
+      background: rgba(59, 130, 246, 0.8);
+      color: white;
+    }
+
+    .btn-toggle:hover {
+      background: rgba(59, 130, 246, 1);
+      transform: translateY(-1px);
+    }
+
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.8);
+      color: white;
+    }
+
+    .btn-delete:hover {
+      background: rgba(239, 68, 68, 1);
+      transform: translateY(-1px);
+    }
+
+    .search-and-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-box input {
+      padding: 10px 15px;
+      border: 1px solid rgba(100, 116, 139, 0.3);
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.8);
+      color: #f1f5f9;
+      font-size: 0.9rem;
+      min-width: 250px;
+    }
+
+    .search-box input::placeholder {
+      color: #94a3b8;
+    }
+
+    .batch-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .batch-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-search {
+      background: rgba(34, 197, 94, 0.8);
+      color: white;
+    }
+
+    .btn-search:hover {
+      background: rgba(34, 197, 94, 1);
+    }
+
+    .btn-clear {
+      background: rgba(100, 116, 139, 0.6);
+      color: #cbd5e1;
+    }
+
+    .btn-clear:hover {
+      background: rgba(100, 116, 139, 0.8);
+    }
+
+    .btn-batch {
+      background: rgba(168, 85, 247, 0.8);
+      color: white;
+    }
+
+    .btn-batch:hover {
+      background: rgba(168, 85, 247, 1);
+    }
+
+    .btn-secondary {
+      background: rgba(100, 116, 139, 0.6);
+      color: #cbd5e1;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(100, 116, 139, 0.8);
+    }
+
+    .btn-view {
+      background: rgba(14, 165, 233, 0.8);
+      color: white;
+    }
+
+    .btn-view:hover {
+      background: rgba(14, 165, 233, 1);
+    }
+
+    .checkbox-col {
+      width: 50px;
+      text-align: center;
+    }
+
+    .user-checkbox {
+      transform: scale(1.2);
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 30px;
+    }
+
+    .page-link {
+      padding: 10px 15px;
+      background: rgba(51, 65, 85, 0.6);
+      color: #cbd5e1;
+      text-decoration: none;
+      border-radius: 8px;
+      border: 1px solid rgba(100, 116, 139, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .page-link:hover {
+      background: rgba(59, 130, 246, 0.8);
+      border-color: rgba(59, 130, 246, 0.5);
+    }
+
+    .page-link.active {
+      background: rgba(34, 197, 94, 0.8);
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .back-button {
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      background: rgba(51, 65, 85, 0.6);
+      border: 1px solid rgba(100, 116, 139, 0.3);
+      transition: all 0.3s ease;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back-button:hover {
+      background: rgba(59, 130, 246, 0.8);
+      border-color: rgba(59, 130, 246, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+    }
+
+    @media (max-width: 768px) {
+      .admin-header {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+      }
+
+      .admin-nav {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .users-table {
+        font-size: 0.9rem;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <div class="admin-header">
+      <div>
+        <h1>用户管理</h1>
+        <p style="color: #94a3b8; margin-top: 10px;">总共 <%= totalUsers %> 个用户</p>
+      </div>
+      <div class="admin-nav">
+        <a href="/admin" class="nav-link">仪表板</a>
+        <a href="/admin/users" class="nav-link active">用户管理</a>
+        <a href="/admin/posts" class="nav-link">文章管理</a>
+        <a href="/admin/comments" class="nav-link">评论管理</a>
+        <a href="/admin/analytics" class="nav-link">数据分析</a>
+        <a href="/admin/backup" class="nav-link">数据备份</a>
+        <a href="/admin/logs" class="nav-link">操作日志</a>
+        <a href="/admin/settings" class="nav-link">系统设置</a>
+        <a href="/" class="back-button">
+          <span>←</span>
+          返回首页
+        </a>
+      </div>
+    </div>
+
+    <div class="users-section">
+      <div class="section-header">
+        <h2 class="section-title">用户列表</h2>
+        <div class="search-and-actions">
+          <div class="search-box">
+            <input type="text" id="searchInput" placeholder="搜索用户名或邮箱..." value="<%= searchQuery || '' %>">
+            <button onclick="searchUsers()" class="btn btn-search">搜索</button>
+            <% if (searchQuery) { %>
+              <a href="/admin/users" class="btn btn-clear">清除</a>
+            <% } %>
+          </div>
+          <div class="batch-actions">
+            <button onclick="toggleBatchMode()" class="btn btn-batch" id="batchModeBtn">批量操作</button>
+            <div class="batch-controls" id="batchControls" style="display: none;">
+              <button onclick="batchToggleAdmin()" class="btn btn-toggle">批量设置管理员</button>
+              <button onclick="batchDelete()" class="btn btn-delete">批量删除</button>
+              <button onclick="selectAll()" class="btn btn-secondary">全选</button>
+              <button onclick="clearSelection()" class="btn btn-secondary">清除选择</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th class="checkbox-col">
+              <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()" style="display: none;">
+            </th>
+            <th>用户信息</th>
+            <th>角色</th>
+            <th>文章数</th>
+            <th>注册时间</th>
+            <th>最后登录</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% users.forEach(userItem => { %>
+            <tr>
+              <td class="checkbox-col">
+                <input type="checkbox" class="user-checkbox" value="<%= userItem.id %>" style="display: none;">
+              </td>
+              <td>
+                <div class="user-info">
+                  <div class="user-name"><%= userItem.name || '未设置' %></div>
+                  <div class="user-email"><%= userItem.email %></div>
+                </div>
+              </td>
+              <td>
+                <% if (userItem.isAdmin) { %>
+                  <span class="admin-badge">管理员</span>
+                <% } else { %>
+                  <span class="user-badge">普通用户</span>
+                <% } %>
+              </td>
+              <td><%= userItem._count.posts %></td>
+              <td><%= new Date(userItem.createdAt).toLocaleDateString('zh-CN') %></td>
+              <td>
+                <% if (userItem.lastLogin) { %>
+                  <%= new Date(userItem.lastLogin).toLocaleDateString('zh-CN') %>
+                <% } else { %>
+                  <span style="color: #94a3b8;">从未登录</span>
+                <% } %>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn btn-view" onclick="viewUserDetails(<%= userItem.id %>)">
+                    查看详情
+                  </button>
+                  <% if (userItem.id !== user.id) { %>
+                    <button class="btn btn-toggle" onclick="toggleAdmin(<%= userItem.id %>, <%= userItem.isAdmin %>)">
+                      <%= userItem.isAdmin ? '取消管理员' : '设为管理员' %>
+                    </button>
+                    <button class="btn btn-delete" onclick="deleteUser(<%= userItem.id %>, '<%= userItem.name || userItem.email %>')">
+                      删除
+                    </button>
+                  <% } else { %>
+                    <span style="color: #94a3b8; font-size: 0.9rem;">当前用户</span>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+
+      <% if (totalPages > 1) { %>
+        <div class="pagination">
+          <% if (currentPage > 1) { %>
+            <a href="/admin/users?page=<%= currentPage - 1 %>" class="page-link">上一页</a>
+          <% } %>
+          
+          <% for (let i = 1; i <= totalPages; i++) { %>
+            <a href="/admin/users?page=<%= i %>" class="page-link <%= i === currentPage ? 'active' : '' %>">
+              <%= i %>
+            </a>
+          <% } %>
+          
+          <% if (currentPage < totalPages) { %>
+            <a href="/admin/users?page=<%= currentPage + 1 %>" class="page-link">下一页</a>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <script>
+    let batchMode = false;
+
+    // 搜索功能
+    function searchUsers() {
+      const query = document.getElementById('searchInput').value.trim();
+      const url = new URL(window.location);
+      if (query) {
+        url.searchParams.set('search', query);
+      } else {
+        url.searchParams.delete('search');
+      }
+      url.searchParams.delete('page'); // 重置页码
+      window.location.href = url.toString();
+    }
+
+    // 回车搜索
+    document.getElementById('searchInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        searchUsers();
+      }
+    });
+
+    // 批量操作模式切换
+    function toggleBatchMode() {
+      batchMode = !batchMode;
+      const checkboxes = document.querySelectorAll('.user-checkbox');
+      const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+      const batchControls = document.getElementById('batchControls');
+      const batchModeBtn = document.getElementById('batchModeBtn');
+
+      if (batchMode) {
+        checkboxes.forEach(cb => cb.style.display = 'block');
+        selectAllCheckbox.style.display = 'block';
+        batchControls.style.display = 'flex';
+        batchModeBtn.textContent = '退出批量操作';
+        batchModeBtn.style.background = 'rgba(239, 68, 68, 0.8)';
+      } else {
+        checkboxes.forEach(cb => {
+          cb.style.display = 'none';
+          cb.checked = false;
+        });
+        selectAllCheckbox.style.display = 'none';
+        selectAllCheckbox.checked = false;
+        batchControls.style.display = 'none';
+        batchModeBtn.textContent = '批量操作';
+        batchModeBtn.style.background = 'rgba(168, 85, 247, 0.8)';
+      }
+    }
+
+    // 全选/取消全选
+    function toggleSelectAll() {
+      const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+      const checkboxes = document.querySelectorAll('.user-checkbox');
+      checkboxes.forEach(cb => cb.checked = selectAllCheckbox.checked);
+    }
+
+    function selectAll() {
+      const checkboxes = document.querySelectorAll('.user-checkbox');
+      const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+      checkboxes.forEach(cb => cb.checked = true);
+      selectAllCheckbox.checked = true;
+    }
+
+    function clearSelection() {
+      const checkboxes = document.querySelectorAll('.user-checkbox');
+      const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+      checkboxes.forEach(cb => cb.checked = false);
+      selectAllCheckbox.checked = false;
+    }
+
+    // 获取选中的用户ID
+    function getSelectedUserIds() {
+      const checkboxes = document.querySelectorAll('.user-checkbox:checked');
+      return Array.from(checkboxes).map(cb => cb.value);
+    }
+
+    // 批量设置管理员
+    async function batchToggleAdmin() {
+      const selectedIds = getSelectedUserIds();
+      if (selectedIds.length === 0) {
+        alert('请先选择要操作的用户');
+        return;
+      }
+
+      if (!confirm(`确定要批量设置这 ${selectedIds.length} 个用户的管理员权限吗？`)) {
+        return;
+      }
+
+      try {
+        const response = await fetch('/admin/users/batch-toggle-admin', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'include',
+          body: JSON.stringify({ userIds: selectedIds })
+        });
+
+        const result = await response.json();
+        if (result.success) {
+          alert(result.message);
+          location.reload();
+        } else {
+          alert(result.error || '操作失败');
+        }
+      } catch (error) {
+        console.error('批量操作失败:', error);
+        alert('批量操作失败，请重试');
+      }
+    }
+
+    // 批量删除
+    async function batchDelete() {
+      const selectedIds = getSelectedUserIds();
+      if (selectedIds.length === 0) {
+        alert('请先选择要删除的用户');
+        return;
+      }
+
+      if (!confirm(`确定要删除这 ${selectedIds.length} 个用户吗？此操作不可撤销！`)) {
+        return;
+      }
+
+      try {
+        const response = await fetch('/admin/users/batch-delete', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'include',
+          body: JSON.stringify({ userIds: selectedIds })
+        });
+
+        const result = await response.json();
+        if (result.success) {
+          alert(result.message);
+          location.reload();
+        } else {
+          alert(result.error || '删除失败');
+        }
+      } catch (error) {
+        console.error('批量删除失败:', error);
+        alert('批量删除失败，请重试');
+      }
+    }
+
+    // 查看用户详情
+    function viewUserDetails(userId) {
+      window.open(`/admin/users/${userId}`, '_blank');
+    }
+
+    async function toggleAdmin(userId, isCurrentlyAdmin) {
+      if (!confirm(`确定要${isCurrentlyAdmin ? '取消' : '设置'}该用户的管理员权限吗？`)) {
+        return;
+      }
+
+      try {
+        const response = await fetch(`/admin/users/${userId}/toggle-admin`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'include'
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          alert(result.message);
+          location.reload();
+        } else {
+          alert(result.error || '操作失败');
+        }
+      } catch (error) {
+        console.error('操作失败:', error);
+        alert('操作失败，请重试');
+      }
+    }
+
+    async function deleteUser(userId, userName) {
+      if (!confirm(`确定要删除用户 "${userName}" 吗？此操作不可撤销！`)) {
+        return;
+      }
+
+      try {
+        const response = await fetch(`/admin/users/${userId}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'include'
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          alert(result.message);
+          location.reload();
+        } else {
+          alert(result.error || '删除失败');
+        }
+      } catch (error) {
+        console.error('删除失败:', error);
+        alert('删除失败，请重试');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户认证 - <%= title %></title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 25%, #334155 50%, #475569 75%, #64748b 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-container {
+      background: rgba(30, 41, 59, 0.9);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(100, 116, 139, 0.3);
+      overflow: hidden;
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+    }
+
+    .auth-header {
+      background: linear-gradient(135deg, #1e40af 0%, #3730a3 50%, #1e3a8a 100%);
+      color: #f1f5f9;
+      padding: 35px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(45deg, rgba(96, 165, 250, 0.1) 0%, rgba(167, 139, 250, 0.1) 100%);
+      z-index: 1;
+    }
+
+    .auth-header h1 {
+      font-size: 32px;
+      margin-bottom: 12px;
+      font-weight: 200;
+      position: relative;
+      z-index: 2;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .auth-header p {
+      opacity: 0.9;
+      font-size: 15px;
+      position: relative;
+      z-index: 2;
+      color: #cbd5e1;
+    }
+
+    .auth-tabs {
+      display: flex;
+      background: rgba(51, 65, 85, 0.6);
+      border-bottom: 1px solid rgba(100, 116, 139, 0.3);
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 18px;
+      text-align: center;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 500;
+      color: #94a3b8;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .auth-tab.active {
+      background: rgba(30, 41, 59, 0.8);
+      color: #60a5fa;
+      border-bottom: 3px solid #60a5fa;
+      box-shadow: 0 0 20px rgba(96, 165, 250, 0.3);
+    }
+
+    .auth-tab:hover:not(.active) {
+      background: rgba(51, 65, 85, 0.8);
+      color: #cbd5e1;
+    }
+
+    .auth-content {
+      padding: 35px;
+      background: rgba(30, 41, 59, 0.8);
+    }
+
+    .auth-form {
+      display: none;
+    }
+
+    .auth-form.active {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 10px;
+      color: #f1f5f9;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 14px 18px;
+      border: 2px solid rgba(100, 116, 139, 0.4);
+      border-radius: 12px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      background: rgba(51, 65, 85, 0.6);
+      color: #f1f5f9;
+      backdrop-filter: blur(10px);
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #60a5fa;
+      background: rgba(51, 65, 85, 0.8);
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2), 0 0 20px rgba(96, 165, 250, 0.3);
+    }
+
+    .form-group input::placeholder {
+      color: #94a3b8;
+    }
+
+    .auth-button {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #1e40af 0%, #3730a3 50%, #1e3a8a 100%);
+      color: #f1f5f9;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 12px;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .auth-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 30px rgba(30, 64, 175, 0.4);
+      background: linear-gradient(135deg, #2563eb 0%, #4338ca 50%, #3730a3 100%);
+    }
+
+    .auth-button:hover::before {
+      left: 100%;
+    }
+
+    .auth-button:active {
+      transform: translateY(-1px);
+    }
+
+    .auth-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .auth-button:disabled::before {
+      display: none;
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .alert.success {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      backdrop-filter: blur(10px);
+    }
+
+    .alert.error {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      backdrop-filter: blur(10px);
+    }
+
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+      margin-right: 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .user-info {
+      display: none;
+      text-align: center;
+      padding: 25px;
+      background: rgba(30, 41, 59, 0.8);
+    }
+
+    .user-info h3 {
+      color: #f1f5f9;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .user-info p {
+      color: #94a3b8;
+      margin-bottom: 20px;
+    }
+
+    .user-avatar {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e40af 0%, #3730a3 50%, #1e3a8a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      color: #f1f5f9;
+      font-size: 36px;
+      font-weight: bold;
+      border: 3px solid rgba(96, 165, 250, 0.3);
+      box-shadow: 0 0 30px rgba(96, 165, 250, 0.4);
+    }
+
+    .logout-button {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      margin-top: 20px;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .logout-button:hover {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      box-shadow: 0 15px 30px rgba(220, 38, 38, 0.4);
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+      
+      .auth-container {
+        margin: 0;
+        max-width: 100%;
+      }
+      
+      .auth-header {
+        padding: 25px 20px;
+      }
+      
+      .auth-content {
+        padding: 25px 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 5px;
+      }
+      
+      .auth-container {
+        margin: 0;
+        border-radius: 16px;
+      }
+      
+      .auth-header {
+        padding: 20px 15px;
+      }
+      
+      .auth-header h1 {
+        font-size: 1.8rem;
+      }
+      
+      .auth-content {
+        padding: 20px 15px;
+      }
+      
+      .form-group {
+        margin-bottom: 18px;
+      }
+      
+      .auth-button {
+        padding: 14px 24px;
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-header">
+      <h1>欢迎回来</h1>
+      <p>请登录您的账户或创建新账户</p>
+    </div>
+
+    <!-- 未登录状态 -->
+    <div id="auth-section">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login')">登录</button>
+        <button class="auth-tab" onclick="switchTab('register')">注册</button>
+      </div>
+
+      <div class="auth-content">
+        <div id="alert" class="alert"></div>
+
+        <!-- 登录表单 -->
+        <form id="login-form" class="auth-form active">
+          <div class="form-group">
+            <label for="login-identifier">用户名或邮箱</label>
+            <input type="text" id="login-identifier" name="identifier" placeholder="请输入用户名或邮箱" required>
+          </div>
+          <div class="form-group">
+            <label for="login-password">密码</label>
+            <input type="password" id="login-password" name="password" placeholder="请输入您的密码" required>
+          </div>
+          <button type="submit" class="auth-button" id="login-button">
+            登录
+          </button>
+        </form>
+
+        <!-- 注册表单 -->
+        <form id="register-form" class="auth-form">
+          <div class="form-group">
+            <label for="register-name">用户名</label>
+            <input type="text" id="register-name" name="name" placeholder="请输入您的用户名" required>
+          </div>
+          <div class="form-group">
+            <label for="register-email">邮箱地址</label>
+            <input type="email" id="register-email" name="email" placeholder="请输入您的邮箱" required>
+          </div>
+          <div class="form-group">
+            <label for="register-password">密码</label>
+            <input type="password" id="register-password" name="password" placeholder="请输入密码（至少6位）" required minlength="6">
+          </div>
+          <div class="form-group">
+            <label for="register-confirm-password">确认密码</label>
+            <input type="password" id="register-confirm-password" name="confirmPassword" placeholder="请再次输入密码" required>
+          </div>
+          <button type="submit" class="auth-button" id="register-button">
+            注册
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 已登录状态 -->
+    <div id="user-section" class="user-info">
+      <div class="user-avatar" id="user-avatar">U</div>
+      <h3 id="user-name">用户名</h3>
+      <p id="user-email">user@example.com</p>
+      <button class="auth-button logout-button" onclick="logout()">退出登录</button></div>
+    </div>
+  </div>
+
+  <!-- 退出登录按钮 -->
+  <div style="position: fixed; top: 20px; right: 20px;">
+    <button id="logout-button" style="display: none; padding: 8px 16px; background: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer;">退出登录</button>
+  </div>
+
+  <script>
+    // 全局变量
+    let currentUser = null;
+    let authToken = null; // 不再依赖localStorage，直接通过cookie认证
+
+    // 退出登录功能
+    async function logout() {
+      try {
+        await fetch('/auth/logout', {
+          method: 'POST'
+        });
+        
+        // 清除本地存储的token
+        localStorage.removeItem('authToken');
+        authToken = null;
+        
+        // 隐藏退出按钮
+        document.getElementById('logout-button').style.display = 'none';
+        
+        showAlert('已退出登录', 'success');
+        
+        // 刷新页面
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      } catch (error) {
+        showAlert('退出登录失败', 'error');
+      }
+    }
+
+    // 页面加载时检查登录状态
+    document.addEventListener('DOMContentLoaded', function() {
+      // 总是检查认证状态，不依赖localStorage
+      checkAuthStatus();
+      
+      // 绑定退出登录按钮事件
+       document.getElementById('logout-button').addEventListener('click', logout);
+     });
+
+     // 获取URL参数
+     function getUrlParameter(name) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(name);
+    }
+
+    // 获取重定向URL
+    function getRedirectUrl() {
+      const redirectParam = getUrlParameter('redirect');
+      let redirectUrl = redirectParam ? decodeURIComponent(redirectParam) : '/';
+      
+      // 清理URL中的IDE预览参数和其他查询参数
+      if (redirectUrl.includes('?')) {
+        const urlParts = redirectUrl.split('?');
+        const basePath = urlParts[0];
+        const queryString = urlParts[1];
+        
+        // 过滤掉IDE相关的参数
+        const params = new URLSearchParams(queryString);
+        params.delete('ide_webview_request_time');
+        params.delete('_t');
+        
+        // 如果还有其他参数，保留它们
+        const cleanQueryString = params.toString();
+        redirectUrl = cleanQueryString ? `${basePath}?${cleanQueryString}` : basePath;
+      }
+      
+      // 防止重定向到认证页面本身，避免无限循环
+      if (redirectUrl.startsWith('/auth')) {
+        return '/';
+      }
+      
+      return redirectUrl;
+    }
+
+    // 切换标签页
+    function switchTab(tab) {
+      // 更新标签样式
+      document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+
+      // 更新表单显示
+      document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+      document.getElementById(tab + '-form').classList.add('active');
+
+      // 清除提示信息
+      hideAlert();
+    }
+
+    // 显示提示信息
+    function showAlert(message, type = 'error') {
+      const alert = document.getElementById('alert');
+      alert.textContent = message;
+      alert.className = `alert ${type}`;
+      alert.style.display = 'block';
+    }
+
+    // 隐藏提示信息
+    function hideAlert() {
+      document.getElementById('alert').style.display = 'none';
+    }
+
+    // 显示加载状态
+    function setLoading(button, loading) {
+      if (loading) {
+        button.disabled = true;
+        button.innerHTML = '<span class="loading"></span>处理中...';
+      } else {
+        button.disabled = false;
+        button.innerHTML = button.id.includes('login') ? '登录' : '注册';
+      }
+    }
+
+    // 检查认证状态
+    async function checkAuthStatus() {
+      try {
+        const response = await fetch('/auth/me', {
+          credentials: 'include' // 包含cookie进行认证
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          // 已登录，显示退出登录按钮
+          document.getElementById('logout-button').style.display = 'block';
+          // 显示提示信息
+          showAlert(`您已经登录，欢迎回来 ${data.user.name}！即将跳转...`, 'success');
+          
+          // 获取重定向URL
+          const redirectUrl = getRedirectUrl();
+          console.log('用户已登录，准备重定向到:', redirectUrl);
+          
+          // 延迟跳转，让用户看到提示信息
+          setTimeout(() => {
+            // 如果重定向URL是当前页面，直接跳转到首页
+            if (redirectUrl === window.location.pathname || redirectUrl.includes('/auth')) {
+              window.location.href = '/';
+            } else {
+              window.location.href = redirectUrl;
+            }
+          }, 1500);
+        }
+        // 如果认证失败，不需要做任何处理，用户可以正常使用登录表单
+      } catch (error) {
+        console.error('检查认证状态失败:', error);
+        // 网络错误时不需要做任何处理，用户可以正常使用登录表单
+      }
+    }
+
+    // 显示用户信息
+    function showUserInfo(user) {
+      currentUser = user;
+      document.getElementById('auth-section').style.display = 'none';
+      document.getElementById('user-section').style.display = 'block';
+      
+      document.getElementById('user-name').textContent = user.name;
+      document.getElementById('user-email').textContent = user.email;
+      document.getElementById('user-avatar').textContent = user.name.charAt(0).toUpperCase();
+    }
+
+    // 隐藏用户信息
+    function hideUserInfo() {
+      document.getElementById('auth-section').style.display = 'block';
+      document.getElementById('user-section').style.display = 'none';
+      currentUser = null;
+    }
+
+    // 登录处理
+    document.getElementById('login-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const button = document.getElementById('login-button');
+      setLoading(button, true);
+      hideAlert();
+
+      const formData = new FormData(this);
+      const loginData = {
+        identifier: formData.get('identifier'),
+        password: formData.get('password')
+      };
+
+      try {
+        const response = await fetch('/auth/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(loginData)
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          authToken = data.token;
+          localStorage.setItem('authToken', authToken);
+          showAlert('登录成功！正在跳转...', 'success');
+           setTimeout(() => {
+             const redirectUrl = getRedirectUrl();
+             window.location.href = redirectUrl;
+           }, 1000);
+        } else {
+          showAlert(data.error || '登录失败，请检查邮箱和密码');
+        }
+      } catch (error) {
+        showAlert('网络错误，请稍后重试');
+        console.error('登录错误:', error);
+      } finally {
+        setLoading(button, false);
+      }
+    });
+
+    // 注册处理
+    document.getElementById('register-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const button = document.getElementById('register-button');
+      setLoading(button, true);
+      hideAlert();
+
+      const formData = new FormData(this);
+      const password = formData.get('password');
+      const confirmPassword = formData.get('confirmPassword');
+
+      // 验证密码确认
+      if (password !== confirmPassword) {
+        showAlert('两次输入的密码不一致');
+        setLoading(button, false);
+        return;
+      }
+
+      const registerData = {
+        name: formData.get('name'),
+        email: formData.get('email'),
+        password: password
+      };
+
+      try {
+        const response = await fetch('/auth/register', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(registerData)
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          authToken = data.token;
+          localStorage.setItem('authToken', authToken);
+          showAlert('注册成功！正在跳转...', 'success');
+           setTimeout(() => {
+             const redirectUrl = getRedirectUrl();
+             window.location.href = redirectUrl;
+           }, 1000);
+        } else {
+          showAlert(data.error || '注册失败，请检查输入信息');
+        }
+      } catch (error) {
+        showAlert('网络错误，请稍后重试');
+        console.error('注册错误:', error);
+      } finally {
+        setLoading(button, false);
+      }
+    });
+
+    // 退出登录
+    function logout() {
+      localStorage.removeItem('authToken');
+      authToken = null;
+      hideUserInfo();
+      showAlert('已成功退出登录', 'success');
+      
+      // 清空表单
+      document.getElementById('login-form').reset();
+      document.getElementById('register-form').reset();
+      
+      // 切换到登录标签
+      switchTab('login');
+    }
+  </script>
+</body>
+</html>
