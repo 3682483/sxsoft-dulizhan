@@ -272,7 +272,7 @@
       <div class="admin-nav">
         <a href="/admin" class="nav-link">仪表板</a>
         <a href="/admin/users" class="nav-link">用户管理</a>
-        <a href="/admin/posts" class="nav-link">文章管理</a>
+        <a href="/admin/posts" class="nav-link">独立网页管理</a>
         <a href="/admin/comments" class="nav-link">评论管理</a>
         <a href="/admin/analytics" class="nav-link">数据分析</a>
         <a href="/admin/backup" class="nav-link">数据备份</a>
@@ -343,7 +343,7 @@
       <div class="stats-grid">
         <div class="stat-card">
           <div class="stat-number"><%= userDetail._count.posts %></div>
-          <div class="stat-label">发布文章</div>
+          <div class="stat-label">发布独立网页</div>
         </div>
         <div class="stat-card">
           <div class="stat-number"><%= userDetail._count.comments %></div>
@@ -351,23 +351,23 @@
         </div>
         <div class="stat-card">
           <div class="stat-number"><%= userDetail.posts.reduce((sum, post) => sum + (post.views || 0), 0) %></div>
-          <div class="stat-label">文章总浏览量</div>
+          <div class="stat-label">独立网页总浏览量</div>
         </div>
         <div class="stat-card">
           <div class="stat-number"><%= userDetail.posts.reduce((sum, post) => sum + post._count.comments, 0) %></div>
-          <div class="stat-label">文章总评论数</div>
+          <div class="stat-label">独立网页总评论数</div>
         </div>
       </div>
     </div>
 
-    <!-- 最近文章 -->
+    <!-- 最近独立网页 -->
     <div class="user-detail-section">
-      <h2 class="section-title">最近文章 (最多显示10篇)</h2>
+      <h2 class="section-title">最近独立网页 (最多显示10篇)</h2>
       <% if (userDetail.posts.length > 0) { %>
         <table class="content-table">
           <thead>
             <tr>
-              <th>文章标题</th>
+              <th>独立网页标题</th>
               <th>发布状态</th>
               <th>浏览量</th>
               <th>评论数</th>
@@ -395,7 +395,7 @@
           </tbody>
         </table>
       <% } else { %>
-        <p style="color: #94a3b8; text-align: center; padding: 40px;">该用户还没有发布任何文章</p>
+        <p style="color: #94a3b8; text-align: center; padding: 40px;">该用户还没有发布任何独立网页</p>
       <% } %>
     </div>
 
@@ -407,7 +407,7 @@
           <thead>
             <tr>
               <th>评论内容</th>
-              <th>所属文章</th>
+              <th>所属独立网页</th>
               <th>评论时间</th>
             </tr>
           </thead>

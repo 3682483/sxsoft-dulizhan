@@ -6,14 +6,14 @@ const router = express.Router()
 
 /* GET posts page - 需要登录 */
 router.get('/', requireAuthForPage, async (req, res, next) => {
-  // 渲染文章页面
+  // 渲染独立网页页面
   res.render('posts', { title: 'Express', user: req.user })
 })
 
 /* GET posts listing API. */
 router.get('/api', authenticateToken, async (req, res, next) => {
   try {
-    // 普通用户只能看到自己的文章，管理员可以看到所有文章
+    // 普通用户只能看到自己的独立网页，管理员可以看到所有独立网页
     const whereCondition = req.user.isAdmin ? {} : { authorId: req.user.id }
     
     const posts = await prisma.post.findMany({
@@ -125,28 +125,28 @@ router.put('/api/:id', authenticateToken, async (req, res, next) => {
       return res.status(400).json({ error: '标题和内容不能为空' })
     }
     
-    // 检查文章是否存在且用户有权限编辑
+    // 检查独立网页是否存在且用户有权限编辑
     const existingPost = await prisma.post.findUnique({
       where: { id: parseInt(id) },
       include: { author: true }
     })
     
     if (!existingPost) {
-      return res.status(404).json({ error: '文章不存在' })
+      return res.status(404).json({ error: '独立网页不存在' })
     }
     
-    // 只有文章作者或管理员可以编辑
+    // 只有独立网页作者或管理员可以编辑
     if (existingPost.authorId !== req.user.id && !req.user.isAdmin) {
-      return res.status(403).json({ error: '没有权限编辑此文章' })
+      return res.status(403).json({ error: '没有权限编辑此独立网页' })
     }
     
-    // 普通用户不能直接发布文章，只有管理员可以
+    // 普通用户不能直接发布独立网页，只有管理员可以
     let updateData = { title, content }
     if (published !== undefined) {
       if (req.user.isAdmin) {
         updateData.published = published
       } else if (published === true) {
-        return res.status(403).json({ error: '普通用户不能发布文章，请联系管理员审核' })
+        return res.status(403).json({ error: '普通用户不能发布独立网页，请联系管理员审核' })
       } else {
         updateData.published = false
       }
@@ -184,19 +184,19 @@ router.delete('/api/:id', authenticateToken, async (req, res, next) => {
   try {
     const { id } = req.params
     
-    // 检查文章是否存在且用户有权限删除
+    // 检查独立网页是否存在且用户有权限删除
     const existingPost = await prisma.post.findUnique({
       where: { id: parseInt(id) },
       include: { author: true }
     })
     
     if (!existingPost) {
-      return res.status(404).json({ error: '文章不存在' })
+      return res.status(404).json({ error: '独立网页不存在' })
     }
     
-    // 只有文章作者或管理员可以删除
+    // 只有独立网页作者或管理员可以删除
     if (existingPost.authorId !== req.user.id && !req.user.isAdmin) {
-      return res.status(403).json({ error: '没有权限删除此文章' })
+      return res.status(403).json({ error: '没有权限删除此独立网页' })
     }
     
     await prisma.post.delete({
@@ -207,7 +207,7 @@ router.delete('/api/:id', authenticateToken, async (req, res, next) => {
     
     res.json({
       success: true,
-      message: '文章删除成功'
+      message: '独立网页删除成功'
     })
   } catch (error) {
     next(error)

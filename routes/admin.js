@@ -18,7 +18,7 @@ router.get('/', requireAdmin, async (req, res) => {
     // 获取评论总数
     const commentCount = await prisma.comment.count();
     
-    // 获取待审核文章数量
+    // 获取待审核独立网页数量
     const draftCount = await prisma.post.count({
       where: {
         published: false
@@ -57,7 +57,7 @@ router.get('/', requireAdmin, async (req, res) => {
       }
     });
     
-    // 获取最近发布的文章（包含浏览量和评论数）
+    // 获取最近发布的独立网页（包含浏览量和评论数）
     const recentPosts = await prisma.post.findMany({
       take: 5,
       orderBy: { createdAt: 'desc' },
@@ -198,7 +198,7 @@ router.delete('/users/:id', requireAdmin, async (req, res) => {
       return res.status(404).json({ error: '用户不存在' });
     }
     
-    // 先删除用户的所有文章
+    // 先删除用户的所有独立网页
     await prisma.post.deleteMany({
       where: { authorId: userId }
     });
@@ -346,7 +346,7 @@ router.get('/users/:id', requireAdmin, async (req, res) => {
   }
 });
 
-// 文章管理页面
+// 独立网页管理页面
 router.get('/posts', requireAdmin, async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
@@ -397,12 +397,12 @@ router.get('/posts', requireAdmin, async (req, res) => {
       statusFilter
     });
   } catch (error) {
-    console.error('获取文章列表失败:', error);
+    console.error('获取独立网页列表失败:', error);
     res.status(500).json({ error: '服务器错误' });
   }
 });
 
-// 文章审核页面
+// 独立网页审核页面
 router.get('/posts/review', requireAdmin, async (req, res) => {
   try {
     const draftPosts = await prisma.post.findMany({
@@ -428,18 +428,18 @@ router.get('/posts/review', requireAdmin, async (req, res) => {
       posts: draftPosts 
     });
   } catch (error) {
-    console.error('获取待审核文章失败:', error);
-    res.status(500).render('error', { message: '获取待审核文章失败' });
+    console.error('获取待审核独立网页失败:', error);
+    res.status(500).render('error', { message: '获取待审核独立网页失败' });
   }
 });
 
-// 批量发布文章
+// 批量发布独立网页
 router.post('/posts/batch-publish', requireAdmin, async (req, res) => {
   try {
     const { postIds } = req.body;
     
     if (!postIds || !Array.isArray(postIds)) {
-      return res.status(400).json({ error: '请选择要发布的文章' });
+      return res.status(400).json({ error: '请选择要发布的独立网页' });
     }
     
     await prisma.post.updateMany({
@@ -453,14 +453,14 @@ router.post('/posts/batch-publish', requireAdmin, async (req, res) => {
       }
     });
     
-    res.json({ success: true, message: `成功发布 ${postIds.length} 篇文章` });
+    res.json({ success: true, message: `成功发布 ${postIds.length} 篇独立网页` });
   } catch (error) {
-    console.error('批量发布文章失败:', error);
-    res.status(500).json({ error: '批量发布文章失败' });
+    console.error('批量发布独立网页失败:', error);
+    res.status(500).json({ error: '批量发布独立网页失败' });
   }
 });
 
-// 新建文章页面
+// 新建独立网页页面
 router.get('/posts/new', requireAdmin, (req, res) => {
   res.render('admin/post-edit', { 
     user: req.user,
@@ -468,7 +468,7 @@ router.get('/posts/new', requireAdmin, (req, res) => {
   });
 });
 
-// 编辑文章页面
+// 编辑独立网页页面
 router.get('/posts/:id/edit', requireAdmin, async (req, res) => {
   try {
     const post = await prisma.post.findUnique({
@@ -486,7 +486,7 @@ router.get('/posts/:id/edit', requireAdmin, async (req, res) => {
     
     if (!post) {
       return res.status(404).render('error', { 
-        message: '文章不存在',
+        message: '独立网页不存在',
         error: {}
       });
     }
@@ -496,15 +496,15 @@ router.get('/posts/:id/edit', requireAdmin, async (req, res) => {
       post 
     });
   } catch (error) {
-    console.error('获取文章详情失败:', error);
+    console.error('获取独立网页详情失败:', error);
     res.status(500).render('error', { 
-      message: '获取文章详情失败',
+      message: '获取独立网页详情失败',
       error: process.env.NODE_ENV === 'development' ? error : {}
     });
   }
 });
 
-// 创建文章
+// 创建独立网页
 router.post('/posts', requireAdmin, async (req, res) => {
   try {
     const { title, content, published } = req.body;
@@ -520,16 +520,16 @@ router.post('/posts', requireAdmin, async (req, res) => {
     
     res.json({ 
       success: true, 
-      message: '文章创建成功',
+      message: '独立网页创建成功',
       postId: post.id
     });
   } catch (error) {
-    console.error('创建文章失败:', error);
-    res.status(500).json({ error: '创建文章失败' });
+    console.error('创建独立网页失败:', error);
+    res.status(500).json({ error: '创建独立网页失败' });
   }
 });
 
-// 更新文章
+// 更新独立网页
 router.put('/posts/:id', requireAdmin, async (req, res) => {
   try {
     const { title, content, published } = req.body;
@@ -547,15 +547,15 @@ router.put('/posts/:id', requireAdmin, async (req, res) => {
     
     res.json({ 
       success: true, 
-      message: '文章更新成功'
+      message: '独立网页更新成功'
     });
   } catch (error) {
-    console.error('更新文章失败:', error);
-    res.status(500).json({ error: '更新文章失败' });
+    console.error('更新独立网页失败:', error);
+    res.status(500).json({ error: '更新独立网页失败' });
   }
 });
 
-// 删除文章
+// 删除独立网页
 router.delete('/posts/:id', requireAdmin, async (req, res) => {
   try {
     const postId = parseInt(req.params.id);
@@ -565,22 +565,22 @@ router.delete('/posts/:id', requireAdmin, async (req, res) => {
       where: { postId }
     });
     
-    // 删除文章
+    // 删除独立网页
     await prisma.post.delete({
       where: { id: postId }
     });
     
     res.json({ 
       success: true, 
-      message: '文章删除成功' 
+      message: '独立网页删除成功' 
     });
   } catch (error) {
-    console.error('删除文章失败:', error);
-    res.status(500).json({ error: '删除文章失败' });
+    console.error('删除独立网页失败:', error);
+    res.status(500).json({ error: '删除独立网页失败' });
   }
 });
 
-// 批量操作文章
+// 批量操作独立网页
 router.post('/posts/batch', requireAdmin, async (req, res) => {
   try {
     const { action, postIds } = req.body;
@@ -604,7 +604,7 @@ router.post('/posts/batch', requireAdmin, async (req, res) => {
         await prisma.comment.deleteMany({
           where: { postId: { in: ids } }
         });
-        // 删除文章
+        // 删除独立网页
         await prisma.post.deleteMany({
           where: { id: { in: ids } }
         });
@@ -621,7 +621,7 @@ router.post('/posts/batch', requireAdmin, async (req, res) => {
   }
 });
 
-// 切换文章发布状态
+// 切换独立网页发布状态
 router.put('/posts/:id/status', requireAdmin, async (req, res) => {
   try {
     const postId = parseInt(req.params.id);
@@ -632,7 +632,7 @@ router.put('/posts/:id/status', requireAdmin, async (req, res) => {
     });
     
     if (!post) {
-      return res.status(404).json({ error: '文章不存在' });
+      return res.status(404).json({ error: '独立网页不存在' });
     }
     
     const updatedPost = await prisma.post.update({
@@ -642,28 +642,28 @@ router.put('/posts/:id/status', requireAdmin, async (req, res) => {
     
     res.json({ 
       success: true, 
-      message: `文章 "${post.title}" 已${updatedPost.published ? '发布' : '取消发布'}`,
+      message: `独立网页 "${post.title}" 已${updatedPost.published ? '发布' : '取消发布'}`,
       published: updatedPost.published
     });
   } catch (error) {
-    console.error('更新文章状态失败:', error);
+    console.error('更新独立网页状态失败:', error);
     res.status(500).json({ error: '服务器错误' });
   }
 });
 
-// 批量更新文章状态
+// 批量更新独立网页状态
 router.post('/posts/batch-status', requireAdmin, async (req, res) => {
   try {
     const { postIds, published } = req.body;
     
     if (!Array.isArray(postIds) || postIds.length === 0) {
-      return res.status(400).json({ error: '请选择要操作的文章' });
+      return res.status(400).json({ error: '请选择要操作的独立网页' });
     }
     
     const validPostIds = postIds.map(id => parseInt(id)).filter(id => !isNaN(id));
     
     if (validPostIds.length === 0) {
-      return res.status(400).json({ error: '无效的文章ID' });
+      return res.status(400).json({ error: '无效的独立网页ID' });
     }
     
     const result = await prisma.post.updateMany({
@@ -677,27 +677,27 @@ router.post('/posts/batch-status', requireAdmin, async (req, res) => {
     
     res.json({ 
       success: true, 
-      message: `成功${published ? '发布' : '取消发布'} ${result.count} 篇文章`
+      message: `成功${published ? '发布' : '取消发布'} ${result.count} 篇独立网页`
     });
   } catch (error) {
-    console.error('批量更新文章状态失败:', error);
+    console.error('批量更新独立网页状态失败:', error);
     res.status(500).json({ error: '服务器错误' });
   }
 });
 
-// 批量删除文章
+// 批量删除独立网页
 router.post('/posts/batch-delete', requireAdmin, async (req, res) => {
   try {
     const { postIds } = req.body;
     
     if (!Array.isArray(postIds) || postIds.length === 0) {
-      return res.status(400).json({ error: '请选择要删除的文章' });
+      return res.status(400).json({ error: '请选择要删除的独立网页' });
     }
     
     const validPostIds = postIds.map(id => parseInt(id)).filter(id => !isNaN(id));
     
     if (validPostIds.length === 0) {
-      return res.status(400).json({ error: '无效的文章ID' });
+      return res.status(400).json({ error: '无效的独立网页ID' });
     }
     
     const result = await prisma.post.deleteMany({
@@ -708,15 +708,15 @@ router.post('/posts/batch-delete', requireAdmin, async (req, res) => {
     
     res.json({ 
       success: true, 
-      message: `成功删除 ${result.count} 篇文章`
+      message: `成功删除 ${result.count} 篇独立网页`
     });
   } catch (error) {
-    console.error('批量删除文章失败:', error);
+    console.error('批量删除独立网页失败:', error);
     res.status(500).json({ error: '服务器错误' });
   }
 });
 
-// 删除文章
+// 删除独立网页
 router.delete('/posts/:id', requireAdmin, async (req, res) => {
   try {
     const postId = parseInt(req.params.id);
@@ -734,7 +734,7 @@ router.delete('/posts/:id', requireAdmin, async (req, res) => {
     });
     
     if (!post) {
-      return res.status(404).json({ error: '文章不存在' });
+      return res.status(404).json({ error: '独立网页不存在' });
     }
     
     await prisma.post.delete({
@@ -743,10 +743,10 @@ router.delete('/posts/:id', requireAdmin, async (req, res) => {
     
     res.json({ 
       success: true, 
-      message: `文章 "${post.title}" 已被删除`
+      message: `独立网页 "${post.title}" 已被删除`
     });
   } catch (error) {
-    console.error('删除文章失败:', error);
+    console.error('删除独立网页失败:', error);
     res.status(500).json({ error: '服务器错误' });
   }
 });
@@ -1031,7 +1031,7 @@ router.get('/comments', requireAdmin, async (req, res) => {
       where: whereCondition
     });
     
-    // 获取所有文章用于筛选
+    // 获取所有独立网页用于筛选
     const posts = await prisma.post.findMany({
       select: {
         id: true,
@@ -1219,7 +1219,7 @@ router.get('/analytics', requireAdmin, async (req, res) => {
     const postGrowth = totalPosts > 0 ? ((newPosts / totalPosts) * 100).toFixed(1) : 0;
     const commentGrowth = totalComments > 0 ? ((newComments / totalComments) * 100).toFixed(1) : 0;
 
-    // 获取热门文章
+    // 获取热门独立网页
     const popularPosts = await prisma.post.findMany({
       take: 10,
       orderBy: {
@@ -1574,7 +1574,7 @@ router.get('/logs', requireAdmin, async (req, res) => {
         adminName: req.user.name,
         action: 'update',
         level: 'info',
-        description: '更新文章内容',
+        description: '更新独立网页内容',
         ipAddress: '192.168.1.100',
         createdAt: new Date('2024-01-15T12:00:00'),
         details: {

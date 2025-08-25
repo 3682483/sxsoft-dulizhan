@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>网站管理 - <%= title %></title>
+    <link rel='stylesheet' href='/stylesheets/style.css' />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 25%, #334155 50%, #475569 75%, #64748b 100%);
+        min-height: 100vh;
+        color: #e2e8f0;
+        line-height: 1.6;
+      }
+
+      .header {
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(20px);
+        padding: 1rem 0;
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .nav-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #60a5fa;
+        text-decoration: none;
+        text-shadow: 0 0 20px rgba(96, 165, 250, 0.5);
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 2rem;
+        align-items: center;
+      }
+
+      .nav-links a {
+        color: #cbd5e1;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+      }
+
+      .nav-links a:hover {
+        color: #60a5fa;
+        background: rgba(96, 165, 250, 0.1);
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+      }
+
+      .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #f1f5f9;
+        margin-bottom: 0.5rem;
+      }
+
+      .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        color: white;
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+      }
+
+      .websites-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+      }
+
+      .website-card {
+        background: rgba(30, 41, 59, 0.8);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(100, 116, 139, 0.2);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .website-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        border-color: rgba(96, 165, 250, 0.3);
+      }
+
+      .website-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #3b82f6, #8b5cf6, #06b6d4);
+      }
+
+      .website-name {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #f1f5f9;
+        margin-bottom: 0.5rem;
+      }
+
+      .website-domain {
+        color: #60a5fa;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+        word-break: break-all;
+      }
+
+      .website-description {
+        color: #cbd5e1;
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+        line-height: 1.5;
+      }
+
+      .website-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.8rem;
+        color: #94a3b8;
+        margin-bottom: 1rem;
+      }
+
+      .website-actions {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.8rem;
+      }
+
+      .btn-secondary {
+        background: rgba(100, 116, 139, 0.3);
+        color: #cbd5e1;
+        border: 1px solid rgba(100, 116, 139, 0.5);
+      }
+
+      .btn-secondary:hover {
+        background: rgba(100, 116, 139, 0.5);
+        color: #f1f5f9;
+      }
+
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+      }
+
+      .btn-danger:hover {
+        background: rgba(239, 68, 68, 0.3);
+        color: #fecaca;
+      }
+
+      .btn-success {
+        background: rgba(34, 197, 94, 0.2);
+        color: #86efac;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+      }
+
+      .btn-success:hover {
+        background: rgba(34, 197, 94, 0.3);
+        color: #bbf7d0;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #94a3b8;
+      }
+
+      .empty-state h3 {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        color: #cbd5e1;
+      }
+
+      .empty-state p {
+        margin-bottom: 2rem;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        backdrop-filter: blur(5px);
+      }
+
+      .modal-content {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(30, 41, 59, 0.95);
+        border-radius: 1rem;
+        padding: 2rem;
+        width: 90%;
+        max-width: 500px;
+        border: 1px solid rgba(100, 116, 139, 0.3);
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+      }
+
+      .modal-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #f1f5f9;
+      }
+
+      .close {
+        background: none;
+        border: none;
+        color: #94a3b8;
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 0.25rem;
+        transition: all 0.3s ease;
+      }
+
+      .close:hover {
+        color: #f1f5f9;
+        background: rgba(100, 116, 139, 0.3);
+      }
+
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #cbd5e1;
+        font-weight: 500;
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid rgba(100, 116, 139, 0.3);
+        border-radius: 0.5rem;
+        background: rgba(15, 23, 42, 0.5);
+        color: #f1f5f9;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+      }
+
+      .form-input:focus {
+        outline: none;
+        border-color: #60a5fa;
+        box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+      }
+
+      .form-textarea {
+        resize: vertical;
+        min-height: 100px;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 头部导航 -->
+    <header class="header">
+      <div class="nav-container">
+        <a href="/" class="logo">独立站群管理系统</a>
+        <nav class="nav-links">
+          <a href="/websites">网站管理</a>
+          <a href="/posts">独立网页管理</a>
+          <% if (user && user.isAdmin) { %>
+            <a href="/admin">管理后台</a>
+          <% } %>
+          <% if (user) { %>
+            <a href="/profile">个人中心</a>
+            <a href="/auth/logout">退出登录</a>
+          <% } else { %>
+            <a href="/auth">登录</a>
+          <% } %>
+        </nav>
+      </div>
+    </header>
+
+    <!-- 主要内容 -->
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">网站管理</h1>
+          <p style="color: #94a3b8;">管理您的所有网站项目</p>
+        </div>
+        <button class="btn btn-primary" onclick="openCreateModal()">
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+          </svg>
+          创建新网站
+        </button>
+      </div>
+
+      <!-- 网站列表 -->
+      <div id="websites-container">
+        <div class="websites-grid" id="websites-grid">
+          <!-- 网站卡片将通过JavaScript动态加载 -->
+        </div>
+      </div>
+
+      <!-- 空状态 -->
+      <div class="empty-state" id="empty-state" style="display: none;">
+        <h3>还没有网站</h3>
+        <p>创建您的第一个网站开始构建独立站群</p>
+        <button class="btn btn-primary" onclick="openCreateModal()">
+          创建新网站
+        </button>
+      </div>
+    </main>
+
+    <!-- 创建/编辑网站模态框 -->
+    <div id="websiteModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-title">创建新网站</h2>
+          <button class="close" onclick="closeModal()">&times;</button>
+        </div>
+        <form id="websiteForm">
+          <div class="form-group">
+            <label class="form-label" for="websiteName">网站名称</label>
+            <input type="text" id="websiteName" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="websiteDomain">域名</label>
+            <input type="text" id="websiteDomain" class="form-input" placeholder="example.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="websiteDescription">描述</label>
+            <textarea id="websiteDescription" class="form-input form-textarea" placeholder="网站描述（可选）"></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+            <button type="submit" class="btn btn-primary" id="submit-btn">创建网站</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      let currentWebsiteId = null;
+      let websites = [];
+
+      // 页面加载时获取网站列表
+      document.addEventListener('DOMContentLoaded', function() {
+        loadWebsites();
+      });
+
+      // 加载网站列表
+      async function loadWebsites() {
+        try {
+          const token = localStorage.getItem('token');
+          if (!token) {
+            window.location.href = '/auth';
+            return;
+          }
+
+          const response = await fetch('/api/websites', {
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            websites = data.data;
+            renderWebsites();
+          } else {
+            console.error('Failed to load websites');
+          }
+        } catch (error) {
+          console.error('Error loading websites:', error);
+        }
+      }
+
+      // 渲染网站列表
+      function renderWebsites() {
+        const grid = document.getElementById('websites-grid');
+        const emptyState = document.getElementById('empty-state');
+
+        if (websites.length === 0) {
+          grid.style.display = 'none';
+          emptyState.style.display = 'block';
+          return;
+        }
+
+        grid.style.display = 'grid';
+        emptyState.style.display = 'none';
+
+        grid.innerHTML = websites.map(website => `
+          <div class="website-card">
+            <div class="website-name">${website.name}</div>
+            <div class="website-domain">${website.domain}</div>
+            <div class="website-description">${website.description || '暂无描述'}</div>
+            <div class="website-meta">
+              <span>创建时间: ${new Date(website.createdAt).toLocaleDateString()}</span>
+              <span>页面数: 0</span>
+            </div>
+            <div class="website-actions">
+              <button class="btn btn-secondary btn-sm" onclick="editWebsite('${website.id}')">
+                编辑
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="managePages('${website.id}')">
+                管理页面
+              </button>
+              <button class="btn btn-success btn-sm" onclick="exportWebsite('${website.id}')">
+                导出网站
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="deleteWebsite('${website.id}')">
+                删除
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 打开创建模态框
+      function openCreateModal() {
+        currentWebsiteId = null;
+        document.getElementById('modal-title').textContent = '创建新网站';
+        document.getElementById('submit-btn').textContent = '创建网站';
+        document.getElementById('websiteForm').reset();
+        document.getElementById('websiteModal').style.display = 'block';
+      }
+
+      // 编辑网站
+      function editWebsite(websiteId) {
+        const website = websites.find(w => w.id === websiteId);
+        if (!website) return;
+
+        currentWebsiteId = websiteId;
+        document.getElementById('modal-title').textContent = '编辑网站';
+        document.getElementById('submit-btn').textContent = '保存更改';
+        document.getElementById('websiteName').value = website.name;
+        document.getElementById('websiteDomain').value = website.domain;
+        document.getElementById('websiteDescription').value = website.description || '';
+        document.getElementById('websiteModal').style.display = 'block';
+      }
+
+      // 关闭模态框
+      function closeModal() {
+        document.getElementById('websiteModal').style.display = 'none';
+      }
+
+      // 管理页面
+      function managePages(websiteId) {
+        window.location.href = `/websites/${websiteId}/pages`;
+      }
+
+      // 删除网站
+      async function deleteWebsite(websiteId) {
+        if (!confirm('确定要删除这个网站吗？此操作不可恢复。')) {
+          return;
+        }
+
+        try {
+          const token = localStorage.getItem('token');
+          const response = await fetch(`/api/websites/${websiteId}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          });
+
+          if (response.ok) {
+            loadWebsites(); // 重新加载列表
+          } else {
+            alert('删除失败，请重试');
+          }
+        } catch (error) {
+          console.error('Error deleting website:', error);
+          alert('删除失败，请重试');
+        }
+      }
+
+      // 导出网站
+      async function exportWebsite(websiteId) {
+        if (!confirm('确定要导出这个网站的所有页面吗？')) {
+          return;
+        }
+
+        try {
+          const token = localStorage.getItem('token');
+          const response = await fetch(`/api/generator/website/${websiteId}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              options: {
+                minify: true,
+                includeBootstrap: true,
+                responsive: true
+              }
+            })
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            // 创建ZIP文件下载
+            const website = result.data.website;
+            const pages = result.data.pages;
+
+            // 创建一个简单的HTML索引页面
+            let indexHTML = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${website.name} - 网站导航</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        h1 { color: #333; }
+        .page-list { list-style: none; padding: 0; }
+        .page-item { margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        .page-link { text-decoration: none; color: #007bff; font-weight: bold; }
+        .page-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <h1>${website.name}</h1>
+    <p>网站页面导航</p>
+    <ul class="page-list">`;
+
+            pages.forEach(page => {
+              indexHTML += `
+        <li class="page-item">
+            <a href="${page.filename}" class="page-link">${page.title}</a>
+        </li>`;
+            });
+
+            indexHTML += `
+    </ul>
+</body>
+</html>`;
+
+            // 下载索引页面
+            const indexBlob = new Blob([indexHTML], { type: 'text/html' });
+            const indexUrl = URL.createObjectURL(indexBlob);
+            const indexLink = document.createElement('a');
+            indexLink.href = indexUrl;
+            indexLink.download = 'index.html';
+            document.body.appendChild(indexLink);
+            indexLink.click();
+            document.body.removeChild(indexLink);
+            URL.revokeObjectURL(indexUrl);
+
+            // 下载每个页面
+            pages.forEach((page, index) => {
+              setTimeout(() => {
+                const blob = new Blob([page.html], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = page.filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+              }, index * 500); // 延迟下载避免浏览器阻止
+            });
+
+            alert(`网站导出成功！共导出 ${pages.length + 1} 个文件（包含导航页面）`);
+          } else {
+            alert('导出失败: ' + result.error);
+          }
+        } catch (error) {
+          console.error('导出网站失败:', error);
+          alert('导出网站失败');
+        }
+      }
+
+      // 表单提交
+      document.getElementById('websiteForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const formData = {
+          name: document.getElementById('websiteName').value,
+          domain: document.getElementById('websiteDomain').value,
+          description: document.getElementById('websiteDescription').value
+        };
+
+        try {
+          const token = localStorage.getItem('token');
+          const url = currentWebsiteId ? `/api/websites/${currentWebsiteId}` : '/api/websites';
+          const method = currentWebsiteId ? 'PUT' : 'POST';
+
+          const response = await fetch(url, {
+            method: method,
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+          });
+
+          if (response.ok) {
+            closeModal();
+            loadWebsites(); // 重新加载列表
+          } else {
+            const error = await response.json();
+            alert(error.error || '操作失败，请重试');
+          }
+        } catch (error) {
+          console.error('Error saving website:', error);
+          alert('操作失败，请重试');
+        }
+      });
+
+      // 点击模态框外部关闭
+      window.onclick = function(event) {
+        const modal = document.getElementById('websiteModal');
+        if (event.target === modal) {
+          closeModal();
+        }
+      }
+    </script>
+  </body>
+</html>

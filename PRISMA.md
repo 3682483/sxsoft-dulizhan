@@ -224,22 +224,22 @@ router.get('/:id', async (req, res, next) => {
 })
 ```
 
-### 文章接口
+### 独立网页接口
 
 #### GET /posts
-获取所有文章
+获取所有独立网页
 
 #### POST /posts
-创建新文章
+创建新独立网页
 
 #### GET /posts/:id
-根据ID获取文章
+根据ID获取独立网页
 
 #### PUT /posts/:id
-更新文章
+更新独立网页
 
 #### DELETE /posts/:id
-删除文章
+删除独立网页
 
 ## 📝 常用命令
 
@@ -299,7 +299,7 @@ import { PrismaClient } from '@prisma/client'
 const prisma = new PrismaClient()
 
 async function main() {
-  // 创建用户和文章
+  // 创建用户和独立网页
   const alice = await prisma.user.upsert({
     where: { email: 'alice@example.com' },
     update: {},

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= page.title %> - 预览</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background: #fff;
+        }
+        
+        .preview-header {
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            padding: 10px 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .preview-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .preview-label {
+            background: #007bff;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .page-title {
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .preview-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        
+        .preview-content {
+            margin-top: 60px;
+            padding: 20px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .page-meta {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #6c757d;
+        }
+        
+        .page-meta strong {
+            color: #495057;
+        }
+        
+        .page-body {
+            background: white;
+            border-radius: 4px;
+            min-height: 400px;
+        }
+        
+        /* 页面内容样式 */
+        .page-body h1, .page-body h2, .page-body h3, .page-body h4, .page-body h5, .page-body h6 {
+            margin-top: 0;
+            margin-bottom: 16px;
+            font-weight: 600;
+            line-height: 1.25;
+        }
+        
+        .page-body p {
+            margin-bottom: 16px;
+        }
+        
+        .page-body img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+        }
+        
+        .page-body ul, .page-body ol {
+            margin-bottom: 16px;
+            padding-left: 30px;
+        }
+        
+        .page-body li {
+            margin-bottom: 4px;
+        }
+        
+        .page-body a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        
+        .page-body a:hover {
+            text-decoration: underline;
+        }
+        
+        .empty-content {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-content h3 {
+            margin-bottom: 10px;
+            color: #495057;
+        }
+        
+        @media (max-width: 768px) {
+            .preview-header {
+                flex-direction: column;
+                gap: 10px;
+                padding: 15px;
+            }
+            
+            .preview-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            .preview-content {
+                margin-top: 100px;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 预览头部 -->
+    <div class="preview-header">
+        <div class="preview-info">
+            <span class="preview-label">预览模式</span>
+            <span class="page-title"><%= page.title %></span>
+            <span style="font-size: 12px; color: #6c757d;">状态: <%= page.status === 'published' ? '已发布' : '草稿' %></span>
+        </div>
+        <div class="preview-actions">
+            <a href="/websites/<%= page.websiteId %>/pages/<%= page.id %>/edit" class="btn btn-primary">编辑页面</a>
+            <a href="/websites/<%= page.websiteId %>/pages" class="btn btn-secondary">返回列表</a>
+        </div>
+    </div>
+    
+    <!-- 预览内容 -->
+    <div class="preview-content">
+        <!-- 页面元信息 -->
+        <div class="page-meta">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                <div><strong>页面标题:</strong> <%= page.title %></div>
+                <div><strong>URL路径:</strong> /<%= page.slug %></div>
+                <div><strong>状态:</strong> <%= page.status === 'published' ? '已发布' : '草稿' %></div>
+                <div><strong>创建时间:</strong> <%= new Date(page.createdAt).toLocaleString('zh-CN') %></div>
+                <div><strong>更新时间:</strong> <%= new Date(page.updatedAt).toLocaleString('zh-CN') %></div>
+                <div><strong>所属网站:</strong> <%= page.website.name %></div>
+            </div>
+        </div>
+        
+        <!-- 页面内容 -->
+        <div class="page-body">
+            <% if (content && content.trim()) { %>
+                <%- content %>
+            <% } else { %>
+                <div class="empty-content">
+                    <h3>页面内容为空</h3>
+                    <p>这个页面还没有添加任何内容。</p>
+                    <a href="/websites/<%= page.websiteId %>/pages/<%= page.id %>/edit" class="btn btn-primary">开始编辑</a>
+                </div>
+            <% } %>
+        </div>
+    </div>
+    
+    <script>
+        // 添加一些预览功能
+        document.addEventListener('DOMContentLoaded', function() {
+            // 为所有链接添加预览提示
+            const links = document.querySelectorAll('.page-body a[href^="#"], .page-body a[href^="/"]');
+            links.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    if (this.href.includes('#') || this.href.startsWith('/')) {
+                        e.preventDefault();
+                        alert('这是预览模式，链接功能已禁用。');
+                    }
+                });
+            });
+            
+            // 添加键盘快捷键
+            document.addEventListener('keydown', function(e) {
+                // Ctrl/Cmd + E 编辑页面
+                if ((e.ctrlKey || e.metaKey) && e.key === 'e') {
+                    e.preventDefault();
+                    window.location.href = '/websites/<%= page.websiteId %>/pages/<%= page.id %>/edit';
+                }
+                
+                // Escape 返回列表
+                if (e.key === 'Escape') {
+                    window.location.href = '/websites/<%= page.websiteId %>/pages';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

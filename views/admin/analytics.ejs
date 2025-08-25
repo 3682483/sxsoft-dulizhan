@@ -284,7 +284,7 @@
       <div class="admin-nav">
         <a href="/admin" class="nav-link">仪表板</a>
         <a href="/admin/users" class="nav-link">用户管理</a>
-        <a href="/admin/posts" class="nav-link">文章管理</a>
+        <a href="/admin/posts" class="nav-link">独立网页管理</a>
         <a href="/admin/comments" class="nav-link">评论管理</a>
         <a href="/admin/analytics" class="nav-link active">数据分析</a>
         <a href="/admin/backup" class="nav-link">数据备份</a>
@@ -321,7 +321,7 @@
         </div>
         <div class="stat-card">
           <div class="stat-number" id="totalPosts"><%= analytics.totalPosts %></div>
-          <div class="stat-label">总文章数</div>
+          <div class="stat-label">总独立网页数</div>
           <div class="stat-change positive" id="postGrowth">+<%= analytics.postGrowth %>%</div>
         </div>
         <div class="stat-card">
@@ -372,9 +372,9 @@
           </div>
         </div>
 
-        <!-- 文章浏览量排行 -->
+        <!-- 独立网页浏览量排行 -->
         <div class="chart-container">
-          <div class="chart-title">热门文章排行</div>
+          <div class="chart-title">热门独立网页排行</div>
           <div class="chart-wrapper">
             <canvas id="popularPostsChart"></canvas>
           </div>
@@ -388,13 +388,13 @@
         <h2 class="section-title">详细数据</h2>
       </div>
 
-      <!-- 热门文章 -->
-      <h3 style="color: #f1f5f9; margin-bottom: 15px;">热门文章 (按浏览量)</h3>
+      <!-- 热门独立网页 -->
+      <h3 style="color: #f1f5f9; margin-bottom: 15px;">热门独立网页 (按浏览量)</h3>
       <table class="data-table">
         <thead>
           <tr>
             <th>排名</th>
-            <th>文章标题</th>
+            <th>独立网页标题</th>
             <th>作者</th>
             <th>浏览量</th>
             <th>评论数</th>
@@ -423,7 +423,7 @@
             <th>排名</th>
             <th>用户名</th>
             <th>邮箱</th>
-            <th>文章数</th>
+            <th>独立网页数</th>
             <th>评论数</th>
             <th>注册时间</th>
           </tr>
@@ -501,7 +501,7 @@
       data: {
         labels: <%- JSON.stringify(analytics.contentData.labels) %>,
         datasets: [{
-          label: '文章',
+          label: '独立网页',
           data: <%- JSON.stringify(analytics.contentData.posts) %>,
           backgroundColor: 'rgba(34, 197, 94, 0.8)'
         }, {
@@ -542,7 +542,7 @@
       }
     });
 
-    // 热门文章排行图
+    // 热门独立网页排行图
     const popularPostsCtx = document.getElementById('popularPostsChart').getContext('2d');
     new Chart(popularPostsCtx, {
       type: 'bar',

@@ -169,8 +169,12 @@ export const requireAuthForPage = async (req, res, next) => {
   }
 }
 
+// requireAuth 是 authenticateToken 的别名，用于API路由
+export const requireAuth = authenticateToken
+
 export default {
   authenticateToken,
   optionalAuth,
-  requireAuthForPage
+  requireAuthForPage,
+  requireAuth
 }

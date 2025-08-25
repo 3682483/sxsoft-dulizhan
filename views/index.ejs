@@ -119,7 +119,7 @@
         font-weight: 300;
       }
 
-      /* 文章列表 */
+      /* 独立网页列表 */
       .articles-section {
         background: rgba(30, 41, 59, 0.8);
         backdrop-filter: blur(20px);
@@ -405,7 +405,7 @@
         <div class="nav-links">
           <% if (user) { %>
             <a href="/auth/profile" class="user-info" style="text-decoration: none; cursor: pointer;">欢迎，<%= user.name %></a>
-            <a href="/posts" class="nav-link posts">文章管理</a>
+            <a href="/posts" class="nav-link posts">独立网页管理</a>
             <% if (isAdmin) { %>
               <a href="/admin" class="nav-link admin" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; border-radius: 6px; padding: 8px 16px; margin: 0 5px;">管理中心</a>
             <% } %>
@@ -425,9 +425,9 @@
         <p class="hero-subtitle">发现精彩内容，分享你的想法</p>
       </section>
 
-      <!-- 文章列表区域 -->
+      <!-- 独立网页列表区域 -->
       <section class="articles-section">
-        <h2 class="section-title">最新文章</h2>
+        <h2 class="section-title">最新独立网页</h2>
         
         <% if (posts && posts.length > 0) { %>
           <div class="articles-grid">
@@ -445,7 +445,7 @@
         <% } else { %>
           <div class="no-articles">
             <div class="no-articles-icon">📝</div>
-            <p>暂无文章，<a href="/posts" style="color: #667eea; text-decoration: none;">去发布第一篇文章吧！</a></p>
+            <p>暂无独立网页，<a href="/posts" style="color: #667eea; text-decoration: none;">去发布第一篇独立网页吧！</a></p>
           </div>
         <% } %>
       </section>

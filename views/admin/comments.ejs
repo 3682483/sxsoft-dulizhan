@@ -370,7 +370,7 @@
       <div class="admin-nav">
         <a href="/admin" class="nav-link">仪表板</a>
         <a href="/admin/users" class="nav-link">用户管理</a>
-        <a href="/admin/posts" class="nav-link">文章管理</a>
+        <a href="/admin/posts" class="nav-link">独立网页管理</a>
         <a href="/admin/comments" class="nav-link active">评论管理</a>
         <a href="/admin/analytics" class="nav-link">数据分析</a>
         <a href="/admin/backup" class="nav-link">数据备份</a>
@@ -398,7 +398,7 @@
           <option value="rejected" <%= statusFilter === 'rejected' ? 'selected' : '' %>>已拒绝</option>
         </select>
         <select class="filter-select" id="postFilter">
-          <option value="">所有文章</option>
+          <option value="">所有独立网页</option>
           <% posts.forEach(post => { %>
             <option value="<%= post.id %>" <%= postFilter == post.id ? 'selected' : '' %>><%= post.title %></option>
           <% }) %>
@@ -424,7 +424,7 @@
             <th><input type="checkbox" class="checkbox" id="headerCheckbox" onchange="toggleSelectAll()"></th>
             <th>作者</th>
             <th>评论内容</th>
-            <th>文章</th>
+            <th>独立网页</th>
             <th>状态</th>
             <th>创建时间</th>
             <th>操作</th>
@@ -436,7 +436,7 @@
               <td><input type="checkbox" class="checkbox comment-checkbox" value="<%= comment.id %>"></td>
               <td><%= comment.author?.name || comment.author?.email || '匿名用户' %></td>
               <td class="comment-content" title="<%= comment.content %>"><%= comment.content %></td>
-              <td><%= comment.post?.title || '已删除文章' %></td>
+              <td><%= comment.post?.title || '已删除独立网页' %></td>
               <td>
                 <span class="status-badge status-<%= comment.status || 'pending' %>">
                   <%= comment.status === 'approved' ? '已批准' : comment.status === 'rejected' ? '已拒绝' : '待审核' %>

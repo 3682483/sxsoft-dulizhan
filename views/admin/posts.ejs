@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>文章管理 - 管理员面板</title>
+  <title>独立网页管理 - 管理员面板</title>
   <style>
     * {
       margin: 0;
@@ -464,13 +464,13 @@
   <div class="admin-container">
     <div class="admin-header">
       <div>
-        <h1>文章管理</h1>
-        <p style="color: #94a3b8; margin-top: 10px;">总共 <%= totalPosts %> 篇文章</p>
+        <h1>独立网页管理</h1>
+        <p style="color: #94a3b8; margin-top: 10px;">总共 <%= totalPosts %> 篇独立网页</p>
       </div>
       <div class="admin-nav">
         <a href="/admin" class="nav-link">仪表板</a>
         <a href="/admin/users" class="nav-link">用户管理</a>
-        <a href="/admin/posts" class="nav-link active">文章管理</a>
+        <a href="/admin/posts" class="nav-link active">独立网页管理</a>
         <a href="/admin/comments" class="nav-link">评论管理</a>
         <a href="/admin/analytics" class="nav-link">数据分析</a>
         <a href="/admin/backup" class="nav-link">数据备份</a>
@@ -485,13 +485,13 @@
 
     <div class="posts-section">
       <div class="section-header">
-        <h2 class="section-title">文章列表</h2>
+        <h2 class="section-title">独立网页列表</h2>
         <div class="actions-bar">
-          <a href="/admin/posts/new" class="btn btn-view">新建文章</a>
+          <a href="/admin/posts/new" class="btn btn-view">新建独立网页</a>
         </div>
         <div class="search-and-actions">
           <div class="search-box">
-            <input type="text" id="searchInput" placeholder="搜索文章标题或内容..." value="<%= searchQuery || '' %>">
+            <input type="text" id="searchInput" placeholder="搜索独立网页标题或内容..." value="<%= searchQuery || '' %>">
             <select id="statusFilter">
               <option value="">所有状态</option>
               <option value="published" <%= statusFilter === 'published' ? 'selected' : '' %>>已发布</option>
@@ -536,7 +536,7 @@
             <th class="checkbox-column">
               选择
             </th>
-            <th>文章信息</th>
+            <th>独立网页信息</th>
             <th>作者</th>
             <th>状态</th>
             <th>浏览量</th>
@@ -691,7 +691,7 @@
       selectAllCheckbox.checked = false;
     }
 
-    // 获取选中的文章ID
+    // 获取选中的独立网页ID
     function getSelectedPostIds() {
       const checkboxes = document.querySelectorAll('.post-checkbox:checked');
       return Array.from(checkboxes).map(cb => cb.value);
@@ -701,11 +701,11 @@
     async function batchPublish() {
       const postIds = getSelectedPostIds();
       if (postIds.length === 0) {
-        alert('请选择要发布的文章');
+        alert('请选择要发布的独立网页');
         return;
       }
       
-      if (!confirm(`确定要发布选中的 ${postIds.length} 篇文章吗？`)) {
+      if (!confirm(`确定要发布选中的 ${postIds.length} 篇独立网页吗？`)) {
         return;
       }
       
@@ -716,11 +716,11 @@
     async function batchUnpublish() {
       const postIds = getSelectedPostIds();
       if (postIds.length === 0) {
-        alert('请选择要取消发布的文章');
+        alert('请选择要取消发布的独立网页');
         return;
       }
       
-      if (!confirm(`确定要取消发布选中的 ${postIds.length} 篇文章吗？`)) {
+      if (!confirm(`确定要取消发布选中的 ${postIds.length} 篇独立网页吗？`)) {
         return;
       }
       
@@ -731,11 +731,11 @@
     async function batchDelete() {
       const postIds = getSelectedPostIds();
       if (postIds.length === 0) {
-        alert('请选择要删除的文章');
+        alert('请选择要删除的独立网页');
         return;
       }
       
-      if (!confirm(`确定要删除选中的 ${postIds.length} 篇文章吗？此操作不可撤销！`)) {
+      if (!confirm(`确定要删除选中的 ${postIds.length} 篇独立网页吗？此操作不可撤销！`)) {
         return;
       }
       
@@ -787,7 +787,7 @@
       }
     }
 
-    // 切换单个文章发布状态
+    // 切换单个独立网页发布状态
     async function togglePublishStatus(postId, published) {
       try {
         const response = await fetch(`/admin/posts/${postId}/status`, {
@@ -811,9 +811,9 @@
       }
     }
 
-    // 删除单个文章
+    // 删除单个独立网页
     async function deletePost(postId, postTitle) {
-      if (!confirm(`确定要删除文章 "${postTitle}" 吗？此操作不可撤销！`)) {
+      if (!confirm(`确定要删除独立网页 "${postTitle}" 吗？此操作不可撤销！`)) {
         return;
       }
 
@@ -867,7 +867,7 @@
        }
        
        if (checkedBoxes.length === 0) {
-         alert('请选择要操作的文章');
+         alert('请选择要操作的独立网页');
          return;
        }
        
@@ -876,13 +876,13 @@
        
        switch (action) {
          case 'publish':
-           confirmMessage = `确定要发布选中的 ${postIds.length} 篇文章吗？`;
+           confirmMessage = `确定要发布选中的 ${postIds.length} 篇独立网页吗？`;
            break;
          case 'unpublish':
-           confirmMessage = `确定要取消发布选中的 ${postIds.length} 篇文章吗？`;
+           confirmMessage = `确定要取消发布选中的 ${postIds.length} 篇独立网页吗？`;
            break;
          case 'delete':
-           confirmMessage = `确定要删除选中的 ${postIds.length} 篇文章吗？此操作不可恢复！`;
+           confirmMessage = `确定要删除选中的 ${postIds.length} 篇独立网页吗？此操作不可恢复！`;
            break;
        }
        

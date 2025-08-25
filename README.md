@@ -1,6 +1,6 @@
-# ES6 Express Demo
+# 独立站群管理系统
 
-一个基于 Express.js 的现代化 Web 应用演示项目，使用 ES6 模块语法和现代 JavaScript 特性构建。
+一个基于 Express.js 的独立站群管理系统，使用 ES6 模块语法和现代 JavaScript 特性构建。
 
 ## 🚀 项目特性
 
@@ -15,7 +15,7 @@
 ## 📁 项目结构
 
 ```
-es6-demo/
+独立站群管理系统/
 ├── app.js                 # 应用主文件
 ├── bin/
 │   └── www               # 服务器启动文件

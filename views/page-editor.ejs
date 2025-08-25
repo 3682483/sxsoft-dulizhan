@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>页面编辑器 - <%= page ? page.title : '新建页面' %></title>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+    <style>
+        .editor-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .sidebar {
+            width: 300px;
+            background: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+            overflow-y: auto;
+        }
+        
+        .editor-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .editor-toolbar {
+            height: 60px;
+            background: #fff;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 10px;
+        }
+        
+        .editor-content {
+            flex: 1;
+            display: flex;
+        }
+        
+        .editor-canvas {
+            flex: 1;
+            background: #fff;
+            position: relative;
+            overflow: auto;
+        }
+        
+        .preview-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #fff;
+        }
+        
+        .properties-panel {
+            width: 300px;
+            background: #f8f9fa;
+            border-left: 1px solid #dee2e6;
+            overflow-y: auto;
+        }
+        
+        .panel-section {
+            padding: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .panel-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #495057;
+        }
+        
+        .component-categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .category {
+            padding: 6px 12px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+        
+        .category:hover {
+            background: #e9ecef;
+            border-color: #007bff;
+        }
+        
+        .category.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        
+        .component-item {
+            padding: 12px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            cursor: grab;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        
+        .component-item:hover {
+            background: #e9ecef;
+            border-color: #007bff;
+            transform: translateY(-1px);
+        }
+        
+        .component-item:active {
+            cursor: grabbing;
+        }
+        
+        .component-item.dragging {
+             opacity: 0.5;
+             transform: rotate(5deg);
+         }
+         
+         .template-categories {
+             display: flex;
+             flex-wrap: wrap;
+             gap: 8px;
+             margin-bottom: 16px;
+             padding-bottom: 12px;
+             border-bottom: 1px solid #dee2e6;
+         }
+         
+         .template-categories .category {
+             padding: 4px 8px;
+             background: #f8f9fa;
+             border: 1px solid #dee2e6;
+             border-radius: 12px;
+             cursor: pointer;
+             font-size: 11px;
+             transition: all 0.2s ease;
+         }
+         
+         .template-categories .category:hover {
+             background: #e9ecef;
+             border-color: #007bff;
+         }
+         
+         .template-categories .category.active {
+             background: #007bff;
+             color: white;
+             border-color: #007bff;
+         }
+         
+         .template-list {
+             max-height: 400px;
+             overflow-y: auto;
+         }
+         
+         .template-list .component-item {
+             cursor: pointer;
+             border-left: 3px solid transparent;
+         }
+         
+         .template-list .component-item:hover {
+             border-left-color: #007bff;
+             background: #f8f9fa;
+         }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #dee2e6;
+            color: #495057;
+        }
+        
+        .editor-mode-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .mode-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .mode-tab.active {
+            background: #fff;
+            border-bottom-color: #007bff;
+            color: #007bff;
+        }
+        
+        .code-editor {
+            width: 100%;
+            height: 100%;
+            border: none;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+            padding: 20px;
+            resize: none;
+            outline: none;
+        }
+        
+        .drop-zone {
+            min-height: 100px;
+            border: 2px dashed #dee2e6;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            margin: 10px;
+            transition: all 0.2s ease;
+        }
+        
+        .drop-zone.drag-over {
+            border-color: #007bff;
+            background: rgba(0,123,255,0.05);
+            transform: scale(1.02);
+        }
+        
+        .drop-indicator {
+            height: 3px;
+            background: #007bff;
+            margin: 5px 0;
+            border-radius: 2px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .drop-indicator.active {
+            opacity: 1;
+        }
+        
+        .component-wrapper {
+            position: relative;
+            margin: 5px;
+            border: 2px solid transparent;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .component-wrapper:hover {
+            border-color: #007bff;
+            box-shadow: 0 2px 8px rgba(0, 123, 255, 0.2);
+        }
+        
+        .component-wrapper.selected {
+            border-color: #28a745;
+            box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+        }
+        
+        .component-wrapper.drag-target {
+            border-color: #ffc107;
+            background: rgba(255, 193, 7, 0.1);
+        }
+        
+        .component-controls {
+            position: absolute;
+            top: -30px;
+            right: 0;
+            display: none;
+            gap: 5px;
+            z-index: 10;
+        }
+        
+        .canvas-component:hover .component-controls,
+        .canvas-component.selected .component-controls {
+            display: flex;
+        }
+        
+        .inline-editor {
+            position: absolute;
+            background: white;
+            border: 2px solid #007bff;
+            border-radius: 4px;
+            padding: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            min-width: 200px;
+        }
+        
+        .inline-editor input,
+        .inline-editor textarea,
+        .inline-editor select {
+            width: 100%;
+            margin: 5px 0;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+        
+        .inline-editor-buttons {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .inline-editor-buttons button {
+            flex: 1;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        
+        .inline-editor-buttons .save {
+            background: #28a745;
+            color: white;
+        }
+        
+        .inline-editor-buttons .cancel {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .editable-content {
+            position: relative;
+        }
+        
+        .editable-content:hover::after {
+            content: '双击编辑';
+            position: absolute;
+            top: -20px;
+            left: 0;
+            background: rgba(0, 123, 255, 0.8);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            pointer-events: none;
+        }
+        
+        .control-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            border-radius: 3px;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s;
+        }
+        
+        .control-btn:hover {
+            background: #0056b3;
+        }
+        
+        .control-btn.delete {
+            background: #dc3545;
+        }
+        
+        .control-btn.delete:hover {
+            background: #c82333;
+        }
+        
+        /* 响应式预览样式 */
+        .responsive-preview-buttons {
+            display: flex;
+            gap: 4px;
+            margin: 0 10px;
+        }
+        
+        .device-btn {
+            padding: 8px 12px;
+            font-size: 16px;
+        }
+        
+        .device-btn.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        
+        /* 设备预览模式 */
+        .editor-canvas.desktop {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        .editor-canvas.tablet {
+            max-width: 768px;
+            margin: 0 auto;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .editor-canvas.mobile {
+            max-width: 375px;
+            margin: 0 auto;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        /* 响应式组件样式 */
+        @media (max-width: 768px) {
+            .responsive-text {
+                font-size: 14px !important;
+            }
+            
+            .responsive-heading {
+                font-size: 20px !important;
+            }
+            
+            .responsive-button {
+                width: 100% !important;
+                text-align: center !important;
+            }
+            
+            .responsive-image {
+                width: 100% !important;
+                height: auto !important;
+            }
+        }
+        
+        @media (max-width: 375px) {
+            .responsive-text {
+                font-size: 12px !important;
+            }
+            
+            .responsive-heading {
+                font-size: 18px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="editor-container">
+        <!-- 组件面板 -->
+        <div class="sidebar">
+            <div class="panel-section">
+                <h3 class="panel-title">页面信息</h3>
+                <div class="form-group">
+                    <label class="form-label">页面标题</label>
+                    <input type="text" class="form-control" id="pageTitle" value="<%= page ? page.title : '' %>">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">URL路径</label>
+                    <input type="text" class="form-control" id="pageSlug" value="<%= page ? page.slug : '' %>">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">页面状态</label>
+                    <select class="form-control" id="pageStatus">
+                        <option value="draft" <%= page && page.status === 'draft' ? 'selected' : '' %>>草稿</option>
+                        <option value="published" <%= page && page.status === 'published' ? 'selected' : '' %>>已发布</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="panel-section">
+                <h3 class="panel-title">组件库</h3>
+                <div class="component-categories" id="componentCategories">
+                    <div class="category active" data-category="basic">
+                        <span>基础组件</span>
+                    </div>
+                    <div class="category" data-category="layout">
+                        <span>布局组件</span>
+                    </div>
+                    <div class="category" data-category="media">
+                        <span>媒体组件</span>
+                    </div>
+                    <div class="category" data-category="templates">
+                        <span>页面模板</span>
+                    </div>
+                </div>
+                <div class="template-categories mb-3" id="templateCategories" style="display: none;">
+                    <!-- 模板分类将通过JavaScript动态加载 -->
+                </div>
+                <div class="template-list" id="templateList" style="display: none;">
+                    <!-- 模板列表将通过JavaScript动态加载 -->
+                </div>
+                <div class="component-list" id="componentList">
+                    <div class="component-item" draggable="true" data-component="text" data-category="basic">
+                        <strong>📝 文本</strong>
+                        <div style="font-size: 12px; color: #6c757d;">添加文本内容</div>
+                    </div>
+                    <div class="component-item" draggable="true" data-component="heading" data-category="basic">
+                        <strong>📰 标题</strong>
+                        <div style="font-size: 12px; color: #6c757d;">添加标题</div>
+                    </div>
+                    <div class="component-item" draggable="true" data-component="button" data-category="basic">
+                        <strong>🔘 按钮</strong>
+                        <div style="font-size: 12px; color: #6c757d;">添加按钮</div>
+                    </div>
+                    <div class="component-item" draggable="true" data-component="list" data-category="basic">
+                        <strong>📋 列表</strong>
+                        <div style="font-size: 12px; color: #6c757d;">添加列表</div>
+                    </div>
+                    <div class="component-item" draggable="true" data-component="container" data-category="layout">
+                        <strong>📦 容器</strong>
+                        <div style="font-size: 12px; color: #6c757d;">添加容器</div>
+                    </div>
+                    <div class="component-item" draggable="true" data-component="image" data-category="media">
+                        <strong>🖼️ 图片</strong>
+                        <div style="font-size: 12px; color: #6c757d;">添加图片</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 主编辑区域 -->
+        <div class="editor-main">
+            <!-- 工具栏 -->
+            <div class="editor-toolbar">
+                <button class="btn btn-primary" onclick="savePage()">💾 保存</button>
+                <button class="btn btn-success" onclick="previewPage()">👁️ 预览</button>
+                <button class="btn btn-info" onclick="generateHTML()">🔧 生成HTML</button>
+                <button class="btn btn-warning" onclick="exportPage()">📥 导出页面</button>
+                <div class="responsive-preview-buttons">
+                    <button class="btn btn-outline device-btn active" onclick="setPreviewDevice('desktop')" title="桌面预览">🖥️</button>
+                    <button class="btn btn-outline device-btn" onclick="setPreviewDevice('tablet')" title="平板预览">📱</button>
+                    <button class="btn btn-outline device-btn" onclick="setPreviewDevice('mobile')" title="手机预览">📱</button>
+                </div>
+                <button class="btn btn-secondary" onclick="goBack()">← 返回</button>
+                <div style="margin-left: auto;">
+                    <span id="saveStatus" style="color: #6c757d;"></span>
+                </div>
+            </div>
+            
+            <!-- 编辑模式切换 -->
+            <div class="editor-mode-tabs">
+                <div class="mode-tab active" onclick="switchMode('visual')">可视化编辑</div>
+                <div class="mode-tab" onclick="switchMode('code')">代码编辑</div>
+            </div>
+            
+            <!-- 编辑内容区域 -->
+            <div class="editor-content">
+                <!-- 可视化编辑器 -->
+                <div class="editor-canvas" id="visualEditor">
+                    <div class="drop-zone" id="mainDropZone">
+                        拖拽组件到这里开始编辑页面
+                    </div>
+                </div>
+                
+                <!-- 代码编辑器 -->
+                <textarea class="code-editor" id="codeEditor" style="display: none;"><%= page ? page.content : '' %></textarea>
+            </div>
+        </div>
+        
+        <!-- 属性面板 -->
+        <div class="properties-panel">
+            <div class="panel-section">
+                <h3 class="panel-title">组件属性</h3>
+                <div id="componentProperties">
+                    <p style="color: #6c757d; text-align: center;">选择一个组件来编辑属性</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentPage = <%= JSON.stringify(page || {}) %>;
+        let selectedComponent = null;
+        let currentMode = 'visual';
+        let pageContent = [];
+        let componentLibrary = {};
+        let componentCategories = {};
+        let currentCategory = 'basic';
+        let currentDevice = 'desktop'; // 当前预览设备
+        
+        // 初始化编辑器
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadComponentLibrary();
+            await loadTemplates();
+            initializeDragAndDrop();
+            if (currentPage.content) {
+                try {
+                    pageContent = JSON.parse(currentPage.content);
+                    renderVisualEditor();
+                } catch (e) {
+                    console.log('Content is not JSON, treating as HTML');
+                    document.getElementById('codeEditor').value = currentPage.content;
+                }
+            }
+        });
+        
+        // 加载组件库
+        async function loadComponentLibrary() {
+            try {
+                const token = localStorage.getItem('authToken') || getCookie('authToken');
+                const response = await fetch('/api/components', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    componentLibrary = result.data.components;
+                    componentCategories = result.data.categories;
+                    renderComponentCategories();
+                    renderComponentList(currentCategory);
+                } else {
+                    console.error('加载组件库失败');
+                }
+            } catch (error) {
+                console.error('加载组件库错误:', error);
+            }
+        }
+        
+        // 渲染组件分类
+        function renderComponentCategories() {
+            const categoriesContainer = document.getElementById('componentCategories');
+            categoriesContainer.innerHTML = '';
+            
+            Object.entries(componentCategories).forEach(([key, category]) => {
+                const categoryElement = document.createElement('div');
+                categoryElement.className = `category ${key === currentCategory ? 'active' : ''}`;
+                categoryElement.setAttribute('data-category', key);
+                categoryElement.innerHTML = `<span>${category.name}</span>`;
+                categoryElement.addEventListener('click', () => switchCategory(key));
+                categoriesContainer.appendChild(categoryElement);
+            });
+        }
+        
+        // 渲染组件列表
+        function renderComponentList(category) {
+            const listContainer = document.getElementById('componentList');
+            listContainer.innerHTML = '';
+            
+            Object.entries(componentLibrary)
+                .filter(([type, config]) => config.category === category)
+                .forEach(([type, config]) => {
+                    const componentElement = document.createElement('div');
+                    componentElement.className = 'component-item';
+                    componentElement.setAttribute('draggable', 'true');
+                    componentElement.setAttribute('data-component', type);
+                    componentElement.setAttribute('data-category', category);
+                    componentElement.innerHTML = `
+                        <strong><i class="${config.icon}"></i> ${config.name}</strong>
+                        <div style="font-size: 12px; color: #6c757d;">添加${config.name}</div>
+                    `;
+                    componentElement.addEventListener('dragstart', handleDragStart);
+                    listContainer.appendChild(componentElement);
+                });
+        }
+        
+        // 切换组件分类
+        function switchCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.category').forEach(cat => cat.classList.remove('active'));
+            document.querySelector(`[data-category="${category}"]`).classList.add('active');
+            
+            // 显示/隐藏相应的内容区域
+            const componentList = document.getElementById('componentList');
+            const templateCategories = document.getElementById('templateCategories');
+            const templateList = document.getElementById('templateList');
+            
+            if (category === 'templates') {
+                componentList.style.display = 'none';
+                templateCategories.style.display = 'block';
+                templateList.style.display = 'block';
+                renderTemplates();
+            } else {
+                componentList.style.display = 'block';
+                templateCategories.style.display = 'none';
+                templateList.style.display = 'none';
+                renderComponentList(category);
+            }
+        }
+        
+        // 加载模板
+        async function loadTemplates() {
+            try {
+                const token = localStorage.getItem('authToken') || getCookie('authToken');
+                const response = await fetch('/api/templates', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    renderTemplateCategories(result.data.categories);
+                } else {
+                    console.error('加载模板失败');
+                }
+            } catch (error) {
+                console.error('加载模板错误:', error);
+            }
+        }
+        
+        // 渲染模板分类
+        function renderTemplateCategories(categories) {
+            const container = document.getElementById('templateCategories');
+            container.innerHTML = categories.map(category => 
+                `<div class="category" data-template-category="${category.id}" onclick="loadTemplatesByCategory('${category.id}')">
+                    <span>${category.name}</span>
+                </div>`
+            ).join('');
+        }
+        
+        // 根据分类加载模板
+        async function loadTemplatesByCategory(categoryId) {
+            try {
+                const token = localStorage.getItem('authToken') || getCookie('authToken');
+                const response = await fetch(`/api/templates?category=${categoryId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    renderTemplateList(result.data);
+                } else {
+                    console.error('加载模板列表失败');
+                }
+            } catch (error) {
+                console.error('加载模板列表错误:', error);
+            }
+        }
+        
+        // 渲染模板列表
+        function renderTemplateList(templates) {
+            const container = document.getElementById('templateList');
+            container.innerHTML = templates.map(template => 
+                `<div class="component-item" onclick="applyTemplate('${template.id}')">
+                    <strong>${template.name}</strong>
+                    <div style="font-size: 12px; color: #6c757d;">${template.description}</div>
+                    ${template.preview ? `<img src="${template.preview}" style="width: 100%; margin-top: 8px; border-radius: 4px;">` : ''}
+                </div>`
+            ).join('');
+        }
+        
+        // 渲染所有模板（当选择模板分类时）
+        async function renderTemplates() {
+            try {
+                const token = localStorage.getItem('authToken') || getCookie('authToken');
+                const response = await fetch('/api/templates', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    renderTemplateCategories(result.data.categories);
+                    if (result.data.categories.length > 0) {
+                        loadTemplatesByCategory(result.data.categories[0].id);
+                    }
+                } else {
+                    console.error('加载模板失败');
+                }
+            } catch (error) {
+                console.error('加载模板错误:', error);
+            }
+        }
+        
+        // 应用模板
+        async function applyTemplate(templateId) {
+            if (pageContent.length > 0 && !confirm('应用模板将替换当前页面内容，确定继续吗？')) {
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('authToken') || getCookie('authToken');
+                const response = await fetch(`/api/templates/${templateId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    const template = result.data;
+                    
+                    // 应用模板内容
+                    if (template.content) {
+                        try {
+                            pageContent = JSON.parse(template.content);
+                        } catch (e) {
+                            // 如果不是JSON格式，创建一个文本组件
+                            pageContent = [{
+                                type: 'text',
+                                content: template.content,
+                                styles: {}
+                            }];
+                        }
+                    }
+                    
+                    // 应用模板的页面设置
+                    if (template.title) {
+                        document.getElementById('pageTitle').value = template.title;
+                    }
+                    
+                    // 重新渲染编辑器
+                    renderVisualEditor();
+                    
+                    // 清除选中状态
+                    selectedComponent = null;
+                    document.getElementById('componentProperties').innerHTML = '<p style="color: #6c757d; text-align: center;">选择一个组件来编辑属性</p>';
+                    
+                    alert('模板应用成功！');
+                } else {
+                    alert('加载模板失败');
+                }
+            } catch (error) {
+                console.error('应用模板错误:', error);
+                alert('应用模板失败');
+            }
+        }
+        
+        // 获取Cookie值
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+        
+        let draggedElement = null;
+        let draggedComponentIndex = null;
+        
+        // 处理拖拽开始
+        function handleDragStart(e) {
+            draggedElement = e.target;
+            e.target.classList.add('dragging');
+            
+            if (e.target.classList.contains('component-item')) {
+                // 从组件库拖拽
+                e.dataTransfer.setData('text/plain', e.target.dataset.component);
+                e.dataTransfer.effectAllowed = 'copy';
+            } else if (e.target.classList.contains('component-wrapper')) {
+                // 组件排序拖拽
+                draggedComponentIndex = parseInt(e.target.dataset.index);
+                e.dataTransfer.effectAllowed = 'move';
+            }
+        }
+        
+        // 初始化拖拽功能
+        function initializeDragAndDrop() {
+            const dropZone = document.getElementById('mainDropZone');
+            const visualEditor = document.getElementById('visualEditor');
+            
+            // 主拖放区域事件
+            dropZone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('drag-over');
+            });
+            
+            dropZone.addEventListener('dragleave', function() {
+                this.classList.remove('drag-over');
+            });
+            
+            dropZone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('drag-over');
+                const componentType = e.dataTransfer.getData('text/plain');
+                addComponent(componentType);
+            });
+            
+            // 可视化编辑器拖拽事件
+            visualEditor.addEventListener('dragover', handleDragOver);
+            visualEditor.addEventListener('drop', handleDrop);
+            visualEditor.addEventListener('dragenter', handleDragEnter);
+            visualEditor.addEventListener('dragleave', handleDragLeave);
+            
+            // 为现有组件添加拖拽排序功能
+            setupComponentSorting();
+        }
+        
+        function handleDragEnter(e) {
+            e.preventDefault();
+        }
+        
+        function handleDragLeave(e) {
+            e.preventDefault();
+        }
+        
+        function handleDragOver(e) {
+            e.preventDefault();
+            
+            if (draggedComponentIndex !== null) {
+                // 组件排序模式
+                const dropTarget = getDropTarget(e.clientY);
+                updateDropIndicators(dropTarget);
+            }
+        }
+        
+        function handleDrop(e) {
+            e.preventDefault();
+            
+            if (draggedComponentIndex !== null) {
+                // 处理组件排序
+                const dropTarget = getDropTarget(e.clientY);
+                if (dropTarget !== null && dropTarget !== draggedComponentIndex) {
+                    reorderComponent(draggedComponentIndex, dropTarget);
+                }
+            } else {
+                // 处理新组件添加
+                const componentType = e.dataTransfer.getData('text/plain');
+                const dropTarget = getDropTarget(e.clientY);
+                addComponent(componentType, dropTarget);
+            }
+            
+            // 清除拖拽指示器
+            document.querySelectorAll('.drop-indicator').forEach(indicator => {
+                indicator.classList.remove('active');
+            });
+            
+            // 清除拖拽状态
+            if (draggedElement) {
+                draggedElement.classList.remove('dragging');
+                draggedElement = null;
+            }
+            draggedComponentIndex = null;
+        }
+        
+        // 设置组件排序功能
+        function setupComponentSorting() {
+            document.querySelectorAll('.component-wrapper').forEach(wrapper => {
+                wrapper.draggable = true;
+                wrapper.addEventListener('dragstart', handleDragStart);
+                wrapper.addEventListener('dragend', handleDragEnd);
+            });
+        }
+        
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+            draggedElement = null;
+            draggedComponentIndex = null;
+            
+            // 清除所有拖拽指示器
+            document.querySelectorAll('.drop-indicator').forEach(indicator => {
+                indicator.classList.remove('active');
+            });
+        }
+        
+        // 获取拖放目标位置
+        function getDropTarget(clientY) {
+            const wrappers = Array.from(document.querySelectorAll('.component-wrapper'));
+            
+            for (let i = 0; i < wrappers.length; i++) {
+                const rect = wrappers[i].getBoundingClientRect();
+                const middle = rect.top + rect.height / 2;
+                
+                if (clientY < middle) {
+                    return i;
+                }
+            }
+            
+            return wrappers.length;
+        }
+        
+        // 更新拖放指示器
+        function updateDropIndicators(targetIndex) {
+            document.querySelectorAll('.drop-indicator').forEach((indicator, index) => {
+                indicator.classList.toggle('active', index === targetIndex);
+            });
+        }
+        
+        // 重新排序组件
+        function reorderComponent(fromIndex, toIndex) {
+            if (fromIndex === toIndex) return;
+            
+            const component = pageContent.splice(fromIndex, 1)[0];
+            const insertIndex = toIndex > fromIndex ? toIndex - 1 : toIndex;
+            pageContent.splice(insertIndex, 0, component);
+            
+            renderVisualEditor();
+            selectComponent(insertIndex);
+        }
+        
+        // 添加组件到画布
+        async function addComponentToCanvas(componentType, insertIndex = null) {
+            try {
+                const token = localStorage.getItem('authToken') || getCookie('authToken');
+                const response = await fetch('/api/components/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ type: componentType })
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    const componentData = result.data;
+                    
+                    // 添加到页面内容数组
+                    if (insertIndex !== null && insertIndex >= 0 && insertIndex <= pageContent.length) {
+                        pageContent.splice(insertIndex, 0, componentData);
+                        selectComponent(insertIndex);
+                    } else {
+                        pageContent.push(componentData);
+                        selectComponent(pageContent.length - 1);
+                    }
+                    
+                    // 重新渲染编辑器
+                    renderVisualEditor();
+                } else {
+                    console.error('创建组件失败');
+                    // 如果API失败，使用本地创建方式
+                    addComponent(componentType, insertIndex);
+                }
+            } catch (error) {
+                console.error('添加组件错误:', error);
+                // 如果出错，使用本地创建方式
+                addComponent(componentType, insertIndex);
+            }
+        }
+        
+        // 添加组件（本地创建方式）
+        function addComponent(type, insertIndex = null) {
+            const component = createComponent(type);
+            
+            if (insertIndex !== null && insertIndex >= 0 && insertIndex <= pageContent.length) {
+                pageContent.splice(insertIndex, 0, component);
+                selectComponent(insertIndex);
+            } else {
+                pageContent.push(component);
+                selectComponent(pageContent.length - 1);
+            }
+            
+            renderVisualEditor();
+        }
+        
+        // 创建组件
+        function createComponent(type) {
+            const components = {
+                text: {
+                    type: 'text',
+                    content: '这是一段文本内容',
+                    styles: { fontSize: '16px', color: '#333' }
+                },
+                heading: {
+                    type: 'heading',
+                    content: '这是标题',
+                    level: 'h2',
+                    styles: { fontSize: '24px', color: '#333' }
+                },
+                image: {
+                    type: 'image',
+                    src: 'https://via.placeholder.com/300x200',
+                    alt: '图片描述',
+                    styles: { width: '100%', maxWidth: '300px' }
+                },
+                button: {
+                    type: 'button',
+                    content: '点击按钮',
+                    href: '#',
+                    styles: { backgroundColor: '#007bff', color: 'white', padding: '10px 20px' }
+                },
+                container: {
+                    type: 'container',
+                    children: [],
+                    styles: { padding: '20px', border: '1px solid #dee2e6' }
+                },
+                list: {
+                    type: 'list',
+                    items: ['列表项 1', '列表项 2', '列表项 3'],
+                    listType: 'ul',
+                    styles: { margin: '10px 0' }
+                }
+            };
+            
+            return components[type] || components.text;
+        }
+        
+        // 渲染可视化编辑器
+        function renderVisualEditor() {
+            const editor = document.getElementById('visualEditor');
+            const dropZone = document.getElementById('mainDropZone');
+            
+            if (pageContent.length === 0) {
+                dropZone.style.display = 'flex';
+                return;
+            }
+            
+            dropZone.style.display = 'none';
+            
+            const contentHtml = pageContent.map((component, index) => {
+                return `<div class="drop-indicator" data-drop-index="${index}"></div>
+                    <div class="component-wrapper" data-index="${index}" onclick="selectComponent(${index})" draggable="true">
+                        <div class="component-controls">
+                            <button class="control-btn" onclick="duplicateComponent(${index})" title="复制">📋</button>
+                            <button class="control-btn" onclick="editComponent(${index})" title="编辑">✏️</button>
+                            <button class="control-btn" onclick="deleteComponent(${index})" title="删除">🗑️</button>
+                        </div>
+                        ${renderComponent(component, index)}
+                    </div>`;
+            }).join('') + `<div class="drop-indicator" data-drop-index="${pageContent.length}"></div>`;
+            
+            editor.innerHTML = contentHtml + '<div class="drop-zone" style="margin-top: 20px;">拖拽组件到这里添加更多内容</div>';
+            
+            // 重新设置拖拽功能
+            setupComponentSorting();
+        }
+        
+        // 渲染单个组件
+        function renderComponent(component, index) {
+            const styles = component.styles || {};
+            const styleStr = Object.entries(styles).map(([key, value]) => `${key}: ${value}`).join('; ');
+            const responsiveClass = getResponsiveClass(component.type);
+            const classStr = `editable-content ${responsiveClass}`.trim();
+            
+            switch (component.type) {
+                case 'text':
+                    return `<p class="${classStr}" style="${styleStr}" ondblclick="startInlineEdit(${index}, 'content', this)">${component.content}</p>`;
+                case 'heading':
+                    return `<${component.level} class="${classStr}" style="${styleStr}" ondblclick="startInlineEdit(${index}, 'content', this)">${component.content}</${component.level}>`;
+                case 'image':
+                    return `<img src="${component.src}" alt="${component.alt}" class="${responsiveClass}" style="${styleStr}" ondblclick="startInlineEdit(${index}, 'src', this)">`;
+                case 'button':
+                    return `<a href="${component.href}" class="${classStr}" style="${styleStr}; text-decoration: none; display: inline-block; border-radius: 4px;" ondblclick="startInlineEdit(${index}, 'content', this)">${component.content}</a>`;
+                case 'container':
+                    return `<div style="${styleStr}">${component.children.map((child, childIndex) => renderComponent(child, `${index}_${childIndex}`)).join('')}</div>`;
+                case 'list':
+                    const listItems = component.items.map((item, itemIndex) => `<li class="editable-content" ondblclick="startInlineEdit(${index}, 'items', this, ${itemIndex})">${item}</li>`).join('');
+                    return `<${component.listType} style="${styleStr}">${listItems}</${component.listType}>`;
+                default:
+                    return `<div class="${classStr}" style="${styleStr}" ondblclick="startInlineEdit(${index}, 'content', this)">${component.content || ''}</div>`;
+            }
+        }
+        
+        // 选择组件
+        function selectComponent(index) {
+            selectedComponent = index;
+            
+            // 更新选中状态
+            document.querySelectorAll('.component-wrapper').forEach(wrapper => {
+                wrapper.classList.remove('selected');
+            });
+            
+            const selectedWrapper = document.querySelector(`[data-index="${index}"]`);
+            if (selectedWrapper) {
+                selectedWrapper.classList.add('selected');
+            }
+            
+            // 显示属性面板
+            showComponentProperties(pageContent[index]);
+        }
+        
+        // 显示组件属性
+        function showComponentProperties(component) {
+            const panel = document.getElementById('componentProperties');
+            
+            let html = `<div class="form-group">
+                <label class="form-label">组件类型</label>
+                <input type="text" class="form-control" value="${component.type}" readonly>
+            </div>`;
+            
+            switch (component.type) {
+                case 'text':
+                case 'heading':
+                    html += `<div class="form-group">
+                        <label class="form-label">内容</label>
+                        <textarea class="form-control" onchange="updateComponentProperty('content', this.value)">${component.content}</textarea>
+                    </div>`;
+                    if (component.type === 'heading') {
+                        html += `<div class="form-group">
+                            <label class="form-label">标题级别</label>
+                            <select class="form-control" onchange="updateComponentProperty('level', this.value)">
+                                <option value="h1" ${component.level === 'h1' ? 'selected' : ''}>H1</option>
+                                <option value="h2" ${component.level === 'h2' ? 'selected' : ''}>H2</option>
+                                <option value="h3" ${component.level === 'h3' ? 'selected' : ''}>H3</option>
+                                <option value="h4" ${component.level === 'h4' ? 'selected' : ''}>H4</option>
+                                <option value="h5" ${component.level === 'h5' ? 'selected' : ''}>H5</option>
+                                <option value="h6" ${component.level === 'h6' ? 'selected' : ''}>H6</option>
+                            </select>
+                        </div>`;
+                    }
+                    break;
+                case 'image':
+                    html += `<div class="form-group">
+                        <label class="form-label">图片地址</label>
+                        <input type="text" class="form-control" value="${component.src}" onchange="updateComponentProperty('src', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">图片描述</label>
+                        <input type="text" class="form-control" value="${component.alt}" onchange="updateComponentProperty('alt', this.value)">
+                    </div>`;
+                    break;
+                case 'button':
+                    html += `<div class="form-group">
+                        <label class="form-label">按钮文字</label>
+                        <input type="text" class="form-control" value="${component.content}" onchange="updateComponentProperty('content', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">链接地址</label>
+                        <input type="text" class="form-control" value="${component.href}" onchange="updateComponentProperty('href', this.value)">
+                    </div>`;
+                    break;
+            }
+            
+            // 样式设置
+            html += `<div class="form-group">
+                <label class="form-label">字体大小</label>
+                <input type="text" class="form-control" value="${component.styles?.fontSize || ''}" onchange="updateComponentStyle('fontSize', this.value)">
+            </div>
+            <div class="form-group">
+                <label class="form-label">颜色</label>
+                <input type="color" class="form-control" value="${component.styles?.color || '#333333'}" onchange="updateComponentStyle('color', this.value)">
+            </div>`;
+            
+            panel.innerHTML = html;
+        }
+        
+        // 更新组件属性
+        function updateComponentProperty(property, value) {
+            if (selectedComponent !== null) {
+                pageContent[selectedComponent][property] = value;
+                renderVisualEditor();
+                selectComponent(selectedComponent);
+            }
+        }
+        
+        // 更新组件样式
+        function updateComponentStyle(property, value) {
+            if (selectedComponent !== null) {
+                if (!pageContent[selectedComponent].styles) {
+                    pageContent[selectedComponent].styles = {};
+                }
+                pageContent[selectedComponent].styles[property] = value;
+                renderVisualEditor();
+                selectComponent(selectedComponent);
+            }
+        }
+        
+        // 复制组件
+        function duplicateComponent(index) {
+            const component = JSON.parse(JSON.stringify(pageContent[index]));
+            pageContent.splice(index + 1, 0, component);
+            renderVisualEditor();
+        }
+        
+        // 删除组件
+        function deleteComponent(index) {
+            if (confirm('确定要删除这个组件吗？')) {
+                pageContent.splice(index, 1);
+                selectedComponent = null;
+                renderVisualEditor();
+                document.getElementById('componentProperties').innerHTML = '<p style="color: #6c757d; text-align: center;">选择一个组件来编辑属性</p>';
+            }
+        }
+        
+        // 开始内联编辑
+        function startInlineEdit(componentIndex, property, element, itemIndex = null) {
+            // 阻止事件冒泡
+            event.stopPropagation();
+            
+            const component = pageContent[componentIndex];
+            let currentValue;
+            
+            if (property === 'items' && itemIndex !== null) {
+                currentValue = component.items[itemIndex];
+            } else {
+                currentValue = component[property];
+            }
+            
+            // 创建内联编辑器
+            const editor = document.createElement('div');
+            editor.className = 'inline-editor';
+            editor.innerHTML = `
+                <input type="text" class="inline-input" value="${currentValue}" />
+                <div class="inline-buttons">
+                    <button class="inline-btn save" onclick="saveInlineEdit(${componentIndex}, '${property}', this.parentElement.previousElementSibling.value, ${itemIndex})">保存</button>
+                    <button class="inline-btn cancel" onclick="cancelInlineEdit()">取消</button>
+                </div>
+            `;
+            
+            // 保存原始元素
+            window.editingElement = element;
+            window.originalContent = element.innerHTML;
+            
+            // 替换元素内容
+            element.innerHTML = '';
+            element.appendChild(editor);
+            
+            // 聚焦输入框
+            const input = editor.querySelector('.inline-input');
+            input.focus();
+            input.select();
+            
+            // 添加回车保存功能
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    saveInlineEdit(componentIndex, property, this.value, itemIndex);
+                } else if (e.key === 'Escape') {
+                    cancelInlineEdit();
+                }
+            });
+        }
+        
+        // 保存内联编辑
+        function saveInlineEdit(componentIndex, property, value, itemIndex = null) {
+            const component = pageContent[componentIndex];
+            
+            if (property === 'items' && itemIndex !== null) {
+                component.items[itemIndex] = value;
+            } else {
+                component[property] = value;
+            }
+            
+            // 重新渲染
+            renderVisualEditor();
+            
+            // 如果有选中的组件，重新选中
+            if (selectedComponent === componentIndex) {
+                selectComponent(componentIndex);
+            }
+            
+            // 清理编辑状态
+            window.editingElement = null;
+            window.originalContent = null;
+        }
+        
+        // 取消内联编辑
+        function cancelInlineEdit() {
+            if (window.editingElement && window.originalContent) {
+                window.editingElement.innerHTML = window.originalContent;
+                window.editingElement = null;
+                window.originalContent = null;
+            }
+        }
+        
+        // 切换编辑模式
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            if (mode === 'visual') {
+                document.getElementById('visualEditor').style.display = 'block';
+                document.getElementById('codeEditor').style.display = 'none';
+                document.querySelector('[onclick="switchMode(\'visual\')"]').classList.add('active');
+                renderVisualEditor();
+            } else {
+                document.getElementById('visualEditor').style.display = 'none';
+                document.getElementById('codeEditor').style.display = 'block';
+                document.querySelector('[onclick="switchMode(\'code\')"]').classList.add('active');
+                document.getElementById('codeEditor').value = JSON.stringify(pageContent, null, 2);
+            }
+        }
+        
+        // 保存页面
+        async function savePage() {
+            const title = document.getElementById('pageTitle').value;
+            const slug = document.getElementById('pageSlug').value;
+            const status = document.getElementById('pageStatus').value;
+            
+            let content;
+            if (currentMode === 'visual') {
+                content = JSON.stringify(pageContent);
+            } else {
+                content = document.getElementById('codeEditor').value;
+                try {
+                    pageContent = JSON.parse(content);
+                } catch (e) {
+                    // 如果不是JSON，保持原样
+                }
+            }
+            
+            const data = {
+                title,
+                slug,
+                content,
+                status,
+                websiteId: '<%= websiteId %>'
+            };
+            
+            try {
+                document.getElementById('saveStatus').textContent = '保存中...';
+                
+                const url = currentPage.id ? `/api/pages/${currentPage.id}` : '/api/pages';
+                const method = currentPage.id ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('saveStatus').textContent = '已保存';
+                    if (!currentPage.id) {
+                        currentPage = result.data;
+                        window.history.replaceState({}, '', `/websites/${data.websiteId}/pages/${result.data.id}/edit`);
+                    }
+                    setTimeout(() => {
+                        document.getElementById('saveStatus').textContent = '';
+                    }, 2000);
+                } else {
+                    alert('保存失败：' + result.error);
+                    document.getElementById('saveStatus').textContent = '保存失败';
+                }
+            } catch (error) {
+                console.error('保存错误:', error);
+                alert('保存失败，请重试');
+                document.getElementById('saveStatus').textContent = '保存失败';
+            }
+        }
+        
+        // 预览页面
+        function previewPage() {
+            if (currentPage.id) {
+                window.open(`/preview/${currentPage.id}`, '_blank');
+            } else {
+                alert('请先保存页面后再预览');
+            }
+        }
+        
+        // 生成HTML预览
+        async function generateHTML() {
+            if (pageContent.length === 0) {
+                alert('页面内容为空，无法生成HTML');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/generator/preview', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({
+                        content: pageContent,
+                        options: {
+                            minify: false,
+                            includeBootstrap: true
+                        }
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // 在新窗口中显示生成的HTML
+                    const newWindow = window.open('', '_blank');
+                    newWindow.document.write(result.data.html);
+                    newWindow.document.close();
+                } else {
+                    alert('生成HTML失败: ' + result.error);
+                }
+            } catch (error) {
+                console.error('生成HTML失败:', error);
+                alert('生成HTML失败');
+            }
+        }
+        
+        // 导出页面HTML
+        async function exportPage() {
+            if (!currentPage.id) {
+                alert('请先保存页面后再导出');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/generator/page/${currentPage.id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({
+                        options: {
+                            minify: true,
+                            includeBootstrap: true,
+                            responsive: true
+                        }
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // 创建下载链接
+                    const blob = new Blob([result.data.html], { type: 'text/html' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${result.data.page.title || 'page'}.html`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    
+                    alert('页面HTML已导出');
+                } else {
+                    alert('导出失败: ' + result.error);
+                }
+            } catch (error) {
+                console.error('导出页面失败:', error);
+                alert('导出页面失败');
+            }
+        }
+        
+        // 返回
+        function goBack() {
+            window.location.href = '/websites/<%= websiteId %>/pages';
+        }
+        
+        // 设置预览设备
+        function setPreviewDevice(device) {
+            currentDevice = device;
+            
+            // 更新按钮状态
+            document.querySelectorAll('.device-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // 更新编辑器样式
+            const editor = document.getElementById('visualEditor');
+            editor.className = `editor-canvas ${device}`;
+            
+            // 重新渲染以应用响应式样式
+            renderVisualEditor();
+        }
+        
+        // 获取响应式样式类
+        function getResponsiveClass(componentType) {
+            if (currentDevice === 'desktop') return '';
+            
+            const responsiveClasses = {
+                'text': 'responsive-text',
+                'heading': 'responsive-heading',
+                'button': 'responsive-button',
+                'image': 'responsive-image'
+            };
+            
+            return responsiveClasses[componentType] || '';
+        }
+        
+        // 自动保存
+        setInterval(() => {
+            if (currentPage.id) {
+                savePage();
+            }
+        }, 30000); // 每30秒自动保存
+    </script>
+</body>
+</html>

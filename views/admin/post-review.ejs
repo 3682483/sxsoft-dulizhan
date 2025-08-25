@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>文章审核 - 管理后台</title>
+  <title>独立网页审核 - 管理后台</title>
   <style>
     * {
       margin: 0;
@@ -406,11 +406,11 @@
   <div class="container">
     <!-- 页面头部 -->
     <div class="header">
-      <h1>文章审核管理</h1>
+      <h1>独立网页审核管理</h1>
       <div class="nav-links">
         <a href="/admin" class="nav-link">返回首页</a>
-        <a href="/admin/posts" class="nav-link">文章管理</a>
-        <a href="/posts" class="nav-link">我的文章</a>
+        <a href="/admin/posts" class="nav-link">独立网页管理</a>
+        <a href="/posts" class="nav-link">我的独立网页</a>
       </div>
     </div>
 
@@ -419,7 +419,7 @@
       <div id="alert" class="alert"></div>
       
       <div class="section-header">
-        <h2>待审核文章 (<span id="post-count"><%= posts.length %></span>)</h2>
+        <h2>待审核独立网页 (<span id="post-count"><%= posts.length %></span>)</h2>
         <div class="batch-actions">
           <button class="btn btn-primary btn-sm" onclick="selectAll()">全选</button>
           <button class="btn btn-primary btn-sm" onclick="selectNone()">取消全选</button>
@@ -431,8 +431,8 @@
 
       <% if (posts.length === 0) { %>
         <div class="empty-state">
-          <h3>暂无待审核文章</h3>
-          <p>所有文章都已审核完成</p>
+          <h3>暂无待审核独立网页</h3>
+          <p>所有独立网页都已审核完成</p>
         </div>
       <% } else { %>
         <table class="posts-table">
@@ -559,11 +559,11 @@
       const checkedBoxes = document.querySelectorAll('.post-checkbox:checked');
       
       if (checkedBoxes.length === 0) {
-        showAlert('请选择要发布的文章');
+        showAlert('请选择要发布的独立网页');
         return;
       }
       
-      if (!confirm(`确定要发布选中的 ${checkedBoxes.length} 篇文章吗？`)) {
+      if (!confirm(`确定要发布选中的 ${checkedBoxes.length} 篇独立网页吗？`)) {
         return;
       }
       
@@ -597,9 +597,9 @@
       }
     }
 
-    // 发布单篇文章
+    // 发布单篇独立网页
     async function publishPost(postId) {
-      if (!confirm('确定要发布这篇文章吗？')) {
+      if (!confirm('确定要发布这篇独立网页吗？')) {
         return;
       }
       
@@ -614,7 +614,7 @@
         });
         
         if (response.ok) {
-          showAlert('文章发布成功！', 'success');
+          showAlert('独立网页发布成功！', 'success');
           
           // 刷新页面
           setTimeout(() => {
@@ -625,19 +625,19 @@
           showAlert(data.error || '发布失败');
         }
       } catch (error) {
-        console.error('发布文章失败:', error);
+        console.error('发布独立网页失败:', error);
         showAlert('网络错误，请稍后重试');
       }
     }
 
-    // 编辑文章
+    // 编辑独立网页
     function editPost(postId) {
       window.location.href = `/admin/posts/${postId}/edit`;
     }
 
-    // 删除文章
+    // 删除独立网页
     async function deletePost(postId) {
-      if (!confirm('确定要删除这篇文章吗？此操作不可撤销。')) {
+      if (!confirm('确定要删除这篇独立网页吗？此操作不可撤销。')) {
         return;
       }
       
@@ -648,7 +648,7 @@
         });
         
         if (response.ok) {
-          showAlert('文章删除成功！', 'success');
+          showAlert('独立网页删除成功！', 'success');
           
           // 刷新页面
           setTimeout(() => {
@@ -659,7 +659,7 @@
           showAlert(data.error || '删除失败');
         }
       } catch (error) {
-        console.error('删除文章失败:', error);
+        console.error('删除独立网页失败:', error);
         showAlert('网络错误，请稍后重试');
       }
     }

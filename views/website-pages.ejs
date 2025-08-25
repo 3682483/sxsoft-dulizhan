@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>页面管理 - <%= title %></title>
+    <link rel='stylesheet' href='/stylesheets/style.css' />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 25%, #334155 50%, #475569 75%, #64748b 100%);
+        min-height: 100vh;
+        color: #e2e8f0;
+        line-height: 1.6;
+      }
+
+      .header {
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(20px);
+        padding: 1rem 0;
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .nav-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #60a5fa;
+        text-decoration: none;
+        text-shadow: 0 0 20px rgba(96, 165, 250, 0.5);
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 2rem;
+        align-items: center;
+      }
+
+      .nav-links a {
+        color: #cbd5e1;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+      }
+
+      .nav-links a:hover {
+        color: #60a5fa;
+        background: rgba(96, 165, 250, 0.1);
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+
+      .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        color: #94a3b8;
+        font-size: 0.9rem;
+      }
+
+      .breadcrumb a {
+        color: #60a5fa;
+        text-decoration: none;
+      }
+
+      .breadcrumb a:hover {
+        text-decoration: underline;
+      }
+
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+      }
+
+      .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #f1f5f9;
+        margin-bottom: 0.5rem;
+      }
+
+      .website-info {
+        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid rgba(100, 116, 139, 0.2);
+        border-radius: 0.75rem;
+        padding: 1rem;
+        margin-bottom: 2rem;
+      }
+
+      .website-name {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #f1f5f9;
+        margin-bottom: 0.25rem;
+      }
+
+      .website-domain {
+        color: #60a5fa;
+        font-size: 0.9rem;
+      }
+
+      .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        color: white;
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+      }
+
+      .btn-secondary {
+        background: rgba(100, 116, 139, 0.3);
+        color: #cbd5e1;
+        border: 1px solid rgba(100, 116, 139, 0.5);
+      }
+
+      .btn-secondary:hover {
+        background: rgba(100, 116, 139, 0.5);
+        color: #f1f5f9;
+      }
+
+      .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.8rem;
+      }
+
+      .btn-danger {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+      }
+
+      .btn-danger:hover {
+        background: linear-gradient(135deg, #c82333, #a71e2a);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+      }
+
+      .btn-info {
+        background: linear-gradient(135deg, #17a2b8, #138496);
+        color: white;
+      }
+
+      .btn-info:hover {
+        background: linear-gradient(135deg, #138496, #0f6674);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(23, 162, 184, 0.3);
+      }
+
+      .pages-table {
+        background: rgba(30, 41, 59, 0.8);
+        border: 1px solid rgba(100, 116, 139, 0.2);
+        border-radius: 1rem;
+        overflow: hidden;
+        margin-top: 2rem;
+      }
+
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .table th,
+      .table td {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+      }
+
+      .table th {
+        background: rgba(15, 23, 42, 0.8);
+        color: #cbd5e1;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .table td {
+        color: #e2e8f0;
+      }
+
+      .table tbody tr:hover {
+        background: rgba(100, 116, 139, 0.1);
+      }
+
+      .status-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .status-published {
+        background: rgba(34, 197, 94, 0.2);
+        color: #86efac;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+      }
+
+      .status-draft {
+        background: rgba(251, 191, 36, 0.2);
+        color: #fde047;
+        border: 1px solid rgba(251, 191, 36, 0.3);
+      }
+
+      .actions {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #94a3b8;
+      }
+
+      .empty-state h3 {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        color: #cbd5e1;
+      }
+
+      .empty-state p {
+        margin-bottom: 2rem;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        backdrop-filter: blur(5px);
+      }
+
+      .modal-content {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(30, 41, 59, 0.95);
+        border-radius: 1rem;
+        padding: 2rem;
+        width: 90%;
+        max-width: 600px;
+        border: 1px solid rgba(100, 116, 139, 0.3);
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+      }
+
+      .modal-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #f1f5f9;
+      }
+
+      .close {
+        background: none;
+        border: none;
+        color: #94a3b8;
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 0.25rem;
+        transition: all 0.3s ease;
+      }
+
+      .close:hover {
+        color: #f1f5f9;
+        background: rgba(100, 116, 139, 0.3);
+      }
+
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #cbd5e1;
+        font-weight: 500;
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid rgba(100, 116, 139, 0.3);
+        border-radius: 0.5rem;
+        background: rgba(15, 23, 42, 0.5);
+        color: #f1f5f9;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+      }
+
+      .form-input:focus {
+        outline: none;
+        border-color: #60a5fa;
+        box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+      }
+
+      .form-textarea {
+        resize: vertical;
+        min-height: 200px;
+      }
+
+      .form-select {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid rgba(100, 116, 139, 0.3);
+        border-radius: 0.5rem;
+        background: rgba(15, 23, 42, 0.5);
+        color: #f1f5f9;
+        font-size: 1rem;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 头部导航 -->
+    <header class="header">
+      <div class="nav-container">
+        <a href="/" class="logo">独立站群管理系统</a>
+        <nav class="nav-links">
+          <a href="/websites">网站管理</a>
+          <a href="/posts">文章管理</a>
+          <% if (user && user.isAdmin) { %>
+            <a href="/admin">管理后台</a>
+          <% } %>
+          <% if (user) { %>
+            <a href="/profile">个人中心</a>
+            <a href="/auth/logout">退出登录</a>
+          <% } else { %>
+            <a href="/auth">登录</a>
+          <% } %>
+        </nav>
+      </div>
+    </header>
+
+    <!-- 主要内容 -->
+    <main class="container">
+      <!-- 面包屑导航 -->
+      <div class="breadcrumb">
+        <a href="/websites">网站管理</a>
+        <span>/</span>
+        <span id="current-website-name">页面管理</span>
+      </div>
+
+      <!-- 网站信息 -->
+      <div class="website-info" id="website-info">
+        <div class="website-name" id="website-name">加载中...</div>
+        <div class="website-domain" id="website-domain"></div>
+      </div>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">页面管理</h1>
+          <p style="color: #94a3b8;">管理网站的所有页面</p>
+        </div>
+        <a href="/websites/<%= websiteId %>/pages/new" class="btn btn-primary">
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+          </svg>
+          创建新页面
+        </a>
+      </div>
+
+      <!-- 页面列表 -->
+      <div id="pages-container">
+        <div class="pages-table" id="pages-table">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>页面标题</th>
+                <th>URL路径</th>
+                <th>状态</th>
+                <th>创建时间</th>
+                <th>更新时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="pages-tbody">
+              <!-- 页面数据将通过JavaScript动态加载 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 空状态 -->
+      <div class="empty-state" id="empty-state" style="display: none;">
+        <h3>还没有页面</h3>
+        <p>为这个网站创建第一个页面</p>
+        <a href="/websites/<%= websiteId %>/pages/new" class="btn btn-primary">
+          创建新页面
+        </a>
+      </div>
+    </main>
+
+
+
+    <script>
+      let currentPageId = null;
+      let currentWebsiteId = null;
+      let pages = [];
+      let website = null;
+
+      // 从URL获取网站ID
+      function getWebsiteIdFromUrl() {
+        const pathParts = window.location.pathname.split('/');
+        const websiteIndex = pathParts.indexOf('websites');
+        if (websiteIndex !== -1 && pathParts[websiteIndex + 1]) {
+          return pathParts[websiteIndex + 1];
+        }
+        return null;
+      }
+
+      // 页面加载时初始化
+      document.addEventListener('DOMContentLoaded', function() {
+        currentWebsiteId = getWebsiteIdFromUrl();
+        if (!currentWebsiteId) {
+          alert('无效的网站ID');
+          window.location.href = '/websites';
+          return;
+        }
+        loadWebsite();
+        loadPages();
+      });
+
+      // 加载网站信息
+      async function loadWebsite() {
+        try {
+          const token = localStorage.getItem('token');
+          if (!token) {
+            window.location.href = '/auth';
+            return;
+          }
+
+          const response = await fetch(`/api/websites/${currentWebsiteId}`, {
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            website = data.data;
+            document.getElementById('website-name').textContent = website.name;
+            document.getElementById('website-domain').textContent = website.domain;
+            document.getElementById('current-website-name').textContent = website.name;
+          } else {
+            console.error('Failed to load website');
+          }
+        } catch (error) {
+          console.error('Error loading website:', error);
+        }
+      }
+
+      // 加载页面列表
+      async function loadPages() {
+        try {
+          const token = localStorage.getItem('token');
+          if (!token) {
+            window.location.href = '/auth';
+            return;
+          }
+
+          const response = await fetch(`/api/pages/website/${currentWebsiteId}`, {
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            pages = data.data;
+            renderPages();
+          } else {
+            console.error('Failed to load pages');
+          }
+        } catch (error) {
+          console.error('Error loading pages:', error);
+        }
+      }
+
+      // 渲染页面列表
+      function renderPages() {
+        const tbody = document.getElementById('pages-tbody');
+        const table = document.getElementById('pages-table');
+        const emptyState = document.getElementById('empty-state');
+
+        if (pages.length === 0) {
+          table.style.display = 'none';
+          emptyState.style.display = 'block';
+          return;
+        }
+
+        table.style.display = 'block';
+        emptyState.style.display = 'none';
+
+        tbody.innerHTML = pages.map(page => `
+          <tr>
+            <td>${page.title}</td>
+            <td>/${page.slug}</td>
+            <td>
+              <span class="status-badge status-${page.status}">
+                ${page.status === 'published' ? '已发布' : '草稿'}
+              </span>
+            </td>
+            <td>${new Date(page.createdAt).toLocaleDateString()}</td>
+            <td>${new Date(page.updatedAt).toLocaleDateString()}</td>
+            <td>
+              <div class="actions">
+                <a href="/websites/<%= websiteId %>/pages/${page.id}/edit" class="btn btn-secondary btn-sm">
+                  编辑
+                </a>
+                <a href="/preview/${page.id}" target="_blank" class="btn btn-info btn-sm">
+                  预览
+                </a>
+                <button class="btn btn-primary btn-sm" onclick="togglePageStatus('${page.id}')">
+                  ${page.status === 'published' ? '取消发布' : '发布'}
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="deletePage('${page.id}')">
+                  删除
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+
+
+      // 切换页面状态
+      async function togglePageStatus(pageId) {
+        const page = pages.find(p => p.id === pageId);
+        if (!page) return;
+
+        const newStatus = page.status === 'published' ? 'draft' : 'published';
+
+        try {
+          const token = localStorage.getItem('token');
+          const response = await fetch(`/api/pages/${pageId}/publish`, {
+            method: 'PATCH',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status: newStatus })
+          });
+
+          if (response.ok) {
+            loadPages(); // 重新加载列表
+          } else {
+            alert('状态更新失败，请重试');
+          }
+        } catch (error) {
+          console.error('Error updating page status:', error);
+          alert('状态更新失败，请重试');
+        }
+      }
+
+      // 删除页面
+      async function deletePage(pageId) {
+        if (!confirm('确定要删除这个页面吗？此操作不可恢复。')) {
+          return;
+        }
+
+        try {
+          const token = localStorage.getItem('token');
+          const response = await fetch(`/api/pages/${pageId}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          });
+
+          if (response.ok) {
+            loadPages(); // 重新加载列表
+          } else {
+            alert('删除失败，请重试');
+          }
+        } catch (error) {
+          console.error('Error deleting page:', error);
+          alert('删除失败，请重试');
+        }
+      }
+
+
+    </script>
+  </body>
+</html>

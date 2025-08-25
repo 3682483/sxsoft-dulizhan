@@ -22,6 +22,8 @@ model User {
   lastLogin DateTime?
   posts     Post[]
   comments  Comment[]
+  websites  Website[]
+  pages     Page[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 }
@@ -48,4 +50,63 @@ model Comment {
   postId    Int
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Website {
+  id          String     @id @default(cuid())
+  name        String
+  domain      String?    @unique
+  description String?
+  settings    String?    // JSON string for website configuration
+  ownerId     Int
+  owner       User       @relation(fields: [ownerId], references: [id])
+  pages       Page[]
+  templates   Template[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Page {
+  id          String     @id @default(cuid())
+  title       String
+  slug        String     // URL路径
+  content     String?    // JSON string for page content structure
+  metaData    String?    // JSON string for SEO metadata
+  status      String     @default("draft") // draft, published, archived
+  websiteId   String
+  website     Website    @relation(fields: [websiteId], references: [id])
+  templateId  String?
+  template    Template?  @relation(fields: [templateId], references: [id])
+  authorId    Int
+  author      User       @relation(fields: [authorId], references: [id])
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  
+  @@unique([websiteId, slug])
+}
+
+model Template {
+  id          String     @id @default(cuid())
+  name        String
+  description String?
+  structure   String?    // JSON string for template structure
+  styles      String?    // JSON string for style configuration
+  isPublic    Boolean    @default(false)
+  websiteId   String?
+  website     Website?   @relation(fields: [websiteId], references: [id])
+  pages       Page[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Component {
+  id          String     @id @default(cuid())
+  name        String
+  type        String     // text, image, button, form, etc.
+  config      String?    // JSON string for component configuration
+  html        String     // generated HTML
+  css         String?    // component styles
+  isPublic    Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 }

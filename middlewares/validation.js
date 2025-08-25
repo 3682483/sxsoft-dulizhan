@@ -247,12 +247,99 @@ function validateUpdateProfile(req, res, next) {
   next()
 }
 
+/**
+ * 页面创建表单验证中间件
+ */
+function validatePageCreate(req, res, next) {
+  const { title, slug, websiteId, status } = req.body
+  const errors = []
+
+  // 验证标题
+  if (!title) {
+    errors.push('页面标题不能为空')
+  } else if (title.length > 200) {
+    errors.push('页面标题不能超过200个字符')
+  }
+
+  // 验证URL路径
+  if (!slug) {
+    errors.push('URL路径不能为空')
+  } else if (!/^[a-zA-Z0-9\-_]+$/.test(slug)) {
+    errors.push('URL路径只能包含字母、数字、连字符和下划线')
+  } else if (slug.length > 100) {
+    errors.push('URL路径不能超过100个字符')
+  }
+
+  // 验证网站ID
+  if (!websiteId) {
+    errors.push('网站ID不能为空')
+  }
+
+  // 验证状态
+  if (status && !['draft', 'published'].includes(status)) {
+    errors.push('页面状态无效')
+  }
+
+  if (errors.length > 0) {
+    return res.status(400).json({
+      error: '表单验证失败',
+      details: errors
+    })
+  }
+
+  next()
+}
+
+/**
+ * 页面更新表单验证中间件
+ */
+function validatePageUpdate(req, res, next) {
+  const { title, slug, status } = req.body
+  const errors = []
+
+  // 验证标题（如果提供）
+  if (title !== undefined) {
+    if (!title) {
+      errors.push('页面标题不能为空')
+    } else if (title.length > 200) {
+      errors.push('页面标题不能超过200个字符')
+    }
+  }
+
+  // 验证URL路径（如果提供）
+  if (slug !== undefined) {
+    if (!slug) {
+      errors.push('URL路径不能为空')
+    } else if (!/^[a-zA-Z0-9\-_]+$/.test(slug)) {
+      errors.push('URL路径只能包含字母、数字、连字符和下划线')
+    } else if (slug.length > 100) {
+      errors.push('URL路径不能超过100个字符')
+    }
+  }
+
+  // 验证状态（如果提供）
+  if (status && !['draft', 'published'].includes(status)) {
+    errors.push('页面状态无效')
+  }
+
+  if (errors.length > 0) {
+    return res.status(400).json({
+      error: '表单验证失败',
+      details: errors
+    })
+  }
+
+  next()
+}
+
 export {
   sanitizeMiddleware,
   validateRegister,
   validateLogin,
   validateChangePassword,
   validateUpdateProfile,
+  validatePageCreate,
+  validatePageUpdate,
   sanitizeString,
   sanitizeObject,
   isValidEmail,
